@@ -1,0 +1,8 @@
+# Exclude third-party visual reference screenshots from Git tracking.
+# These files are internal design research materials only and must never be
+# published, committed to remote history, or redistributed as SILICON assets.
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif

@@ -1,0 +1,7 @@
+# Local third-party reference captures for internal SILICON design research only.
+# Do not commit, publish, or redistribute external website screenshots.
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
