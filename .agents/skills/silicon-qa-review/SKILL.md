@@ -20,7 +20,16 @@ Verify implemented SILICON prototypes and builds honestly against acceptance cri
    - Never validate bundle health or asset paths solely on Vite `dev` HMR.
    - Run `npm run typecheck`, `npm run build` (`vite build`), serve static `dist/` on strict-port `preview` (`localhost:4174` Experiment or `localhost:4173` Primary), and verify zero `documentation/research/` files appear in `dist/` (`AC-007`).
 2. **Run Playwright MCP Browser Verification (`ENVIRONMENT_STRATEGY.md` §5–§6):**
-   - Inspect Desktop (`1280×800`, `1440×900`), Tablet (`768×1024` / `1024×768`), and narrow Mobile (`375×812`) viewports via `browser_resize`, confirming zero horizontal overflow and zero fixed-chrome collisions.
+   - Start primary visual inspection at **1920 × 1080 (Full HD, 16:9)** via `browser_resize`, evaluating typography and composition at Full HD first (`1920 × 1080` is the primary design composition reference, not a fixed-size canvas; desktop visual quality must not be compromised to optimize solely for mobile).
+   - Capture visual review screenshots at the primary `1920 × 1080` viewport (saving outside the Git repository in scratch/artifact storage) and verify responsive integrity across all secondary viewports with zero horizontal overflow (`scrollWidth <= clientWidth`) and zero fixed-chrome collisions:
+
+     | Priority | Resolution |
+     | --- | --- |
+     | Primary | `1920 × 1080` |
+     | Secondary desktop | `1440 × 900` |
+     | Secondary laptop | `1366 × 768` |
+     | Tablet | `768 × 1024` |
+     | Mobile | `375 × 812` |
    - Check `browser_console_messages` and `browser_network_requests` for zero uncaught JS errors or failed media/font requests.
    - Exercise interactive gates: Ch 03 downward scroll advance + end-boundary vertical release + upward reverse scroll (`AC-003`), Tier 3 modal pointer isolation & `Close`/`Escape` scroll restoration (`AC-004`), and keyboard `Tab`/`Shift+Tab`/`Enter`/`Escape` focus visibility (`PRD-PERF-002`).
    - Emulate reduced motion (`browser_emulate_media` with `reducedMotion: 'reduce'`) to confirm animations suppress while narrative/navigation stay intact (`AC-010`).
@@ -34,7 +43,7 @@ Verify implemented SILICON prototypes and builds honestly against acceptance cri
    - Account for **host hardware bias** (`Windows 11`, `31.93 GB RAM`, `12` cores, `AMD Radeon RX 6650 XT` — `ENVIRONMENT_STRATEGY.md` §6): run CPU-throttled tracing before judging animation smoothness, and never claim unmeasured `60 FPS` or `OD-010` thresholds as passed.
 5. **Deliver Standardized Indonesian Report (`REPORTING_STANDARD.md`):**
    - Report `CHANGES`, `IMPACT`, `RECOMMENDATION`, explicitly separating `COMPLETED`, `INCOMPLETE`, `FAILED`, and `UNTESTED`, verified facts vs assumptions, plus exact `git status`.
-   - Do **not** include routine screenshots unless explicitly requested by the Creative Director (`REPORTING_STANDARD.md` §5).
+   - Attach or link visual review screenshots captured at the primary `1920 × 1080` viewport (stored outside the Git repository in scratch/artifact paths) for visual review tasks, while avoiding unnecessary screenshots on non-visual maintenance checks (`REPORTING_STANDARD.md` §5).
 
 ## 4. Required Reference Documents
 - [PRD.md](../../../documentation/01-product/PRD.md) (§13–§14 `AC-001`–`AC-010`)
@@ -49,10 +58,11 @@ Verify implemented SILICON prototypes and builds honestly against acceptance cri
 - Technical QA cannot approve creative tradeoffs (`OD-003`, `OD-005`–`OD-007`) on the Creative Director's behalf.
 
 ## 6. Expected Outputs
-- Indonesian verification report containing executed commands, browser viewport/interaction results, build/contrast/`AC-007` audit status, `COMPLETED`/`INCOMPLETE`/`FAILED`/`UNTESTED` ledger, and `git status`.
+- Indonesian verification report containing executed commands, primary `1920 × 1080` inspection and screenshot review evidence, secondary responsive viewport/interaction results (`1440 × 900`, `1366 × 768`, `768 × 1024`, `375 × 812`), build/contrast/`AC-007` audit status, `COMPLETED`/`INCOMPLETE`/`FAILED`/`UNTESTED` ledger, and `git status`.
 
 ## 7. Validation Criteria
 - Every check reported as `COMPLETED` was actually executed after the final edit with observed output.
+- Primary typography and composition were evaluated at `1920 × 1080` first, secondary viewports show zero horizontal overflow, and desktop visual quality is not compromised for mobile-only layout targets.
 - Zero false performance/FPS claims (`OD-010`) and zero omitted `FAILED` or `UNTESTED` items.
 
 ## 8. Explicit Limitations

@@ -1,7 +1,7 @@
 # SILICON — Environment Strategy
 
 - **Status:** APPROVED
-- **Version:** 1.0
+- **Version:** 1.1
 - **Layer:** Layer 5 — Technical Architecture (`04-architecture/`)
 - **Source:** Live system environment audit, [MASTER_PROJECT_INSTRUCTION.md](../00-governance/MASTER_PROJECT_INSTRUCTION.md) v1.2, [AGENT_GOVERNANCE_AND_WORKFLOW.md](../00-governance/AGENT_GOVERNANCE_AND_WORKFLOW.md) v1.2, [ANTI_SLOP_RULES.md](../00-governance/ANTI_SLOP_RULES.md), [REPORTING_STANDARD.md](../00-governance/REPORTING_STANDARD.md), [MASTER_PROJECT_CONTEXT.md](../01-product/MASTER_PROJECT_CONTEXT.md) v1.0, [PRD.md](../01-product/PRD.md) v1.0, [DESIGN_SYSTEM.md](../02-design/DESIGN_SYSTEM.md) v1.0, and [EXPERIENCE_SPECIFICATION.md](../02-design/EXPERIENCE_SPECIFICATION.md) v1.0; formalized in Task 11.2
 - **Authority:** Approved under delegated technical governance of Design & Technical Advisor (`ChatGPT`) in Task 11.2. **Important Authority Boundary:** Formal approval of this environment strategy does **not** authorize dependency installation, `package.json` creation, frontend scaffolding, prototype implementation, Git commit/push, or worktree creation (`ENV-014`). The Creative Director / Product Owner retains final authority over product identity, creative direction, narrative, UX/interactions, experience-affecting dependencies, and final product acceptance.
@@ -10,6 +10,7 @@
 
 - **v0.1:** Initial proposed environment strategy (Task 10) and precision refinements (Task 10.1: strict preview ports `4173`/`4174`, local `npm run typecheck` script, and explicit `ENV-014` worktree baseline deferral).
 - **v1.0:** Formalized Layer 5 Environment Strategy upon Design & Technical Advisor acceptance (Task 11.2); preserved all `CONFIRMED`, `PROPOSED`, and `OPEN` classifications (including `ENV-014`–`ENV-018`) and non-authorization of implementation or package installation.
+- **v1.1:** Synchronized Creative Director viewport priority standard with `1920 × 1080` (Full HD, 16:9) as the primary design and visual validation reference (Task 15), preserving all other approved environment architecture decisions and classifications.
 
 ---
 
@@ -66,7 +67,7 @@ Before starting any dev or preview server, inspect active listeners (`Get-NetTCP
 
 ### 2.3 Browser Testing Environment
 
-- **Automated Verification (`CONFIRMED` capability / `PROPOSED` standard):** **Playwright MCP** serves as the primary verification browser for navigation flows, scroll pinning/release checks (`AC-003`), keyboard tab/focus traversal, console/network zero-error checks, `prefers-reduced-motion: reduce` emulation (`AC-010`), and responsive desktop/tablet viewport verification.
+- **Automated Verification (`CONFIRMED` capability / `PROPOSED` standard):** **Playwright MCP** serves as the primary verification browser for navigation flows, scroll pinning/release checks (`AC-003`), keyboard tab/focus traversal, console/network zero-error checks, `prefers-reduced-motion: reduce` emulation (`AC-010`), and responsive multi-viewport verification starting at the primary `1920 × 1080` (Full HD, 16:9) reference and covering secondary desktop (`1440 × 900`), laptop (`1366 × 768`), tablet (`768 × 1024`), and mobile (`375 × 812`) viewports.
 - **Manual Visual Inspection (`CONFIRMED` browsers):** Google Chrome (`159.x`) and Microsoft Edge (`159.x`) on Windows for direct Creative Director visual and motion feel review (since automated screenshots capture states rather than live motion fluidity).
 - **Non-Chromium Engine Coverage (`OPEN`):** Firefox and macOS/iOS Safari (WebKit) cannot be tested natively on this Windows host; cross-engine validation approach remains an open operational item prior to production release.
 
@@ -152,7 +153,7 @@ Once implementation or prototyping is explicitly authorized, agents follow this 
    - Enforce **Dependency Authorization Gate**: no `npm install` without prior Advisor approval (purely technical packages) or Creative Director approval (UX, motion, 3D, or visual packages).
    - Maintain Single-Controller motion discipline (`PRD-TECH-002`): never drive the same element/property with two animation libraries simultaneously.
 4. **Run Browser Validation (Playwright MCP + Manual Browser Review):**
-   - Check Desktop (`1280×800` / `1440×900`) and Tablet (`768×1024` or `1024×768`) viewports, plus narrow mobile (`375×812`) layout sanity.
+   - Begin primary visual validation at **1920 × 1080 (Full HD, 16:9)** — evaluating typography, composition, and visual review screenshots at Full HD first — then verify responsive integrity across Secondary desktop (`1440 × 900`), Secondary laptop (`1366 × 768`), Tablet (`768 × 1024`), and Mobile (`375 × 812`) with zero horizontal overflow. Keep `1920 × 1080` as a responsive design composition reference (not a fixed-size canvas) without compromising desktop visual quality to optimize solely for mobile.
    - Verify zero uncaught console errors or failed HTTP asset requests.
    - Exercise real interactions: vertical-to-horizontal timeline boundary transitions & release (`AC-003`), isolated Tier 3 3D pointer/close controls (`AC-004`), keyboard `Tab`/`Enter`/`Escape` focus navigation, WCAG 2.2 AA text/control contrast against the brightest video frames behind overlay copy ([DESIGN_SYSTEM.md](../02-design/DESIGN_SYSTEM.md) §5), and `prefers-reduced-motion: reduce` emulation (`AC-010`).
 5. **Run Production Build & Static Preview Checks:**
@@ -169,8 +170,16 @@ Once implementation or prototyping is explicitly authorized, agents follow this 
 
 All statements below distinguish **environment targets & validation rules** from **verified runtime results** (`UNTESTED` — no application code or build exists yet).
 
-- **Desktop & Tablet Primary Targets (`PROPOSED` validation baseline):**
-  - Primary visual validation viewports: **Desktop** (`1280px–1920px`) and **Tablet** (`768px–1024px`), where asymmetric editorial compositions, contextual horizontal timeline progression, and optional selective 3D views must operate smoothly (`PRD-FUNC-005`). Mobile (`375px–430px`) remains mandatory for clean vertical fallback without horizontal scroll traps ([EXPERIENCE_SPECIFICATION.md](../02-design/EXPERIENCE_SPECIFICATION.md) §7).
+- **Viewport Standard & Validation Priority (`APPROVED` Creative Director Reference + `PROPOSED` Validation Matrix):**
+  - **`1920 × 1080` (Full HD, 16:9)** is the primary design composition and visual validation reference — **not a fixed-size canvas**. All layouts must remain responsive across the priority tiers below (`PRD-FUNC-005`), evaluating typography and composition at Full HD first, capturing primary-viewport screenshots for visual review, preserving desktop visual quality without compromising it to optimize solely for mobile, and enforcing zero horizontal overflow across all secondary viewports ([EXPERIENCE_SPECIFICATION.md](../02-design/EXPERIENCE_SPECIFICATION.md) §7):
+
+  | Priority | Resolution | Validation Role |
+  | --- | --- | --- |
+  | Primary | `1920 × 1080` | Primary Full HD (16:9) design composition, typography, asymmetric layout, timeline progression, and screenshot review reference |
+  | Secondary desktop | `1440 × 900` | Responsive desktop integrity and zero horizontal overflow check |
+  | Secondary laptop | `1366 × 768` | Responsive laptop integrity and above-the-fold framing check |
+  | Tablet | `768 × 1024` | Responsive editorial stacking, timeline behavior, and zero horizontal overflow check |
+  | Mobile | `375 × 812` | Clean vertical fallback without horizontal scroll traps or fixed-chrome collisions |
   - **Host Hardware Bias Notice (`CONFIRMED` constraint):** The development workstation (`AMD Radeon RX 6650 XT`, `31.93 GB RAM`, `12` cores) masks GPU fill-rate stalls, shader compilation hitches, and CPU main-thread bottlenecks common on integrated laptop GPUs or tablets. Environment validation plans should include CPU throttling / software-rendering checks before judging frame smoothness.
 - **Browser Compatibility (`CONFIRMED` local vs `OPEN` external):**
   - Evergreen modern browsers (Chromium Chrome/Edge, Firefox, Safari/WebKit) supporting CSS Grid, CSS custom properties, ES2022+, `IntersectionObserver`, HTML5 `<video>`, and WebGL.
@@ -205,7 +214,7 @@ All statements below distinguish **environment targets & validation rules** from
 | `ENV-010` | Sibling `git worktree` Isolation | Run Experiment workspace in sibling folder (`c:\SILICON-experiment`, branch `exp/*`) separate from Primary (`c:\SILICON`) | `PROPOSED` | Design & Technical Advisor | §3.1, `PRD-TECH-003` |
 | `ENV-011` | Root Config & `.gitignore` Blueprint | Add root `.gitignore`, `.editorconfig`, `.gitattributes`, and public `.env.example` (if needed) upon scaffold authorization | `PROPOSED` | Design & Technical Advisor | §4.2, §4.3 |
 | `ENV-012` | Zero Client Secrets Policy | Client-only runtime (`PRD` §17); prohibit secrets in `VITE_*` vars and maintain host-only MCP credentials | `PROPOSED` | Design & Technical Advisor | §4.1, §4.2 |
-| `ENV-013` | Browser Validation Baseline | Playwright MCP (Desktop/Tablet viewports, console/network, keyboard, `reduced-motion`, WCAG 2.2 AA contrast) + Chrome/Edge review | `PROPOSED` | Design & Technical Advisor | §5 Step 4, §6 |
+| `ENV-013` | Browser Validation Baseline | Playwright MCP (Primary `1920 × 1080` + Secondary `1440 × 900` / `1366 × 768` / `768 × 1024` / `375 × 812` checks, console/network, keyboard, `reduced-motion`, WCAG 2.2 AA contrast) + Chrome/Edge review | `PROPOSED` | Design & Technical Advisor | §5 Step 4, §6 |
 | `ENV-014` | Git Worktree Baseline Prerequisite | No baseline commit, push, stash, discard, or worktree creation is authorized while `main` holds uncommitted `documentation/` & `README.md`; defer `git worktree` creation until a safe, authorized baseline exists without inventing an alternative workspace mechanism | `OPEN` | User / Technical Advisor | §3.1 |
 | `ENV-015` | Non-Chromium Browser Testing | Strategy for testing Firefox & macOS/iOS Safari (WebKit) beyond local Windows Chrome/Edge & Playwright Chromium | `OPEN` | Design & Technical Advisor | §2.3, §6 |
 | `ENV-016` | Exact Prototype 00 / 01 Scope & Deps | Prototype feature boundaries (`OD-008`), native scroll vs Lenis (`OD-009`), and dependency approval before first `npm install` | `OPEN` | Creative Director + Advisor | `PRD` §12, `OD-008`, `OD-009` |
