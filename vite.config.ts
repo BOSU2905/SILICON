@@ -5,12 +5,12 @@ export default defineConfig({
   plugins: [react()],
   server: {
     host: 'localhost',
-    port: 5174,
+    port: 5173,
     strictPort: true,
   },
   preview: {
     host: 'localhost',
-    port: 4174,
+    port: 4173,
     strictPort: true,
   },
 });
