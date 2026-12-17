@@ -1,0 +1,131 @@
+.scene {
+  position: absolute;
+  inset: 0;
+  background-color: var(--bg-void);
+  overflow: hidden;
+}
+
+.plate {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  overflow: hidden;
+}
+
+.plateVisual {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity;
+}
+
+.svgCanvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.scrim {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(
+      to top,
+      rgba(9, 9, 11, 0.96) 0%,
+      rgba(9, 9, 11, 0.8) 28%,
+      rgba(9, 9, 11, 0.18) 65%,
+      rgba(9, 9, 11, 0.55) 100%
+    );
+  pointer-events: none;
+}
+
+.letterboxTop,
+.letterboxBottom {
+  position: absolute;
+  left: clamp(1.25rem, 4vw, 4.5rem);
+  right: clamp(1.25rem, 4vw, 4.5rem);
+  height: 1px;
+  background-color: var(--border-hairline);
+  z-index: 2;
+  pointer-events: none;
+}
+
+.letterboxTop {
+  top: clamp(1.25rem, 3.8vh, 2.75rem);
+}
+
+.letterboxBottom {
+  bottom: clamp(1.25rem, 3.8vh, 2.75rem);
+}
+
+.grainLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0.045;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.captionContainer {
+  position: relative;
+  grid-row: 2;
+  z-index: 3;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 1.25rem 2.5rem;
+  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
+  padding-bottom: clamp(2.5rem, 6.5vh, 4.75rem);
+}
+
+.editorialBlock {
+  max-width: 48rem;
+}
+
+.indexLabel {
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-meta);
+  margin-bottom: 0.65rem;
+}
+
+.headline {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 1rem + 1.85vw, 3rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+  color: var(--ink-primary);
+  margin-bottom: 0.6rem;
+}
+
+.thematicNote {
+  font-family: var(--font-body);
+  font-size: clamp(0.9375rem, 0.9rem + 0.2vw, 1.0625rem);
+  line-height: 1.55;
+  color: var(--ink-secondary);
+  max-width: 56ch;
+}
+
+.provenanceTag {
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  background-color: rgba(9, 9, 11, 0.88);
+  border: 1px solid var(--border-hairline);
+  padding: 0.45rem 0.75rem;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .provenanceTag {
+    white-space: normal;
+  }
+}

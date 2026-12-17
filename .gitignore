@@ -1,0 +1,22 @@
+# Dependencies & caches
+node_modules/
+.vite/
+*.tsbuildinfo
+
+# Build & test outputs
+dist/
+dist-ssr/
+playwright-report/
+test-results/
+media-sources/
+
+# Local environment overrides & secrets
+.env
+.env.local
+.env.*.local
+
+# Logs & OS artifacts
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

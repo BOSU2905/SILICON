@@ -1,0 +1,25 @@
+.track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background-color: rgba(229, 231, 235, 0.12);
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.track[data-visible='true'] {
+  opacity: 1;
+}
+
+.fill {
+  width: 100%;
+  height: 100%;
+  background-color: var(--accent-silver);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}

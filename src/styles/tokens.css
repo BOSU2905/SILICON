@@ -1,0 +1,21 @@
+/*
+ * Prototype 01 provisional tokens aligned with DESIGN_SYSTEM.md §2.2 & §3.
+ * Values remain open to Creative Director review and do not represent final locks.
+ */
+:root {
+  --bg-void: #09090b;
+  --bg-charcoal: #121316;
+  --surface-elevated: #1a1c21;
+  --border-hairline: rgba(229, 231, 235, 0.14);
+  --border-strong: rgba(229, 231, 235, 0.3);
+
+  --ink-primary: #f2f2f0;
+  --ink-secondary: #b8bbc2;
+  --ink-meta: #9a9fa9;
+  --ink-muted: #7e8491;
+  --accent-silver: #d4d7dd;
+
+  --font-display: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
+  --font-tech: 'Oswald', 'Arial Narrow', sans-serif;
+}

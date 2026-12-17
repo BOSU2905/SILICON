@@ -1,0 +1,466 @@
+.section {
+  position: relative;
+  width: 100%;
+  background-color: var(--bg-void);
+  border-top: 1px solid var(--border-hairline);
+  overflow: clip;
+  contain: layout style;
+}
+
+.entryLayer {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.track {
+  display: flex;
+  flex-direction: row;
+  width: max-content;
+  height: 100dvh;
+  will-change: transform;
+}
+
+/* Strict composite-layer containment per video panel so media never bleeds across seams */
+.actStage {
+  position: relative;
+  flex: 0 0 auto;
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  contain: layout paint style;
+  isolation: isolate;
+  clip-path: inset(0);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-inline: clamp(1.5rem, 5vw, 5.5rem);
+  padding-bottom: clamp(3rem, 7.5vh, 5.75rem);
+}
+
+.actEarly {
+  width: 105vw;
+  width: round(nearest, 105vw, 1px);
+  background-color: #07080a;
+}
+
+.actRise3d {
+  width: 115vw;
+  width: round(nearest, 115vw, 1px);
+  background-color: #0c0e13;
+}
+
+.actModern {
+  width: 115vw;
+  width: round(nearest, 115vw, 1px);
+  background-color: #0a0c10;
+}
+
+.actTodayGroup {
+  position: relative;
+  flex: 0 0 auto;
+  width: max-content;
+  height: 100%;
+  overflow: hidden;
+  contain: layout paint style;
+  isolation: isolate;
+  display: flex;
+  flex-direction: row;
+  background-color: #08090c;
+}
+
+.todayIntroColumn {
+  position: relative;
+  flex: 0 0 45vw;
+  flex-basis: round(nearest, 45vw, 1px);
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  contain: layout paint style;
+  isolation: isolate;
+  clip-path: inset(0);
+  background-color: #08090c;
+  padding-inline: clamp(2.5rem, 6vw, 7rem) clamp(1.5rem, 4vw, 4.5rem);
+  padding-block: clamp(3.5rem, 8vh, 6rem);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.domainBeat {
+  position: relative;
+  flex: 0 0 36vw;
+  flex-basis: round(nearest, 36vw, 1px);
+  height: 100%;
+  box-sizing: border-box;
+  overflow: hidden;
+  contain: layout paint style;
+  isolation: isolate;
+  clip-path: inset(0);
+  background-color: #090b0f;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-inline: clamp(1.25rem, 2.8vw, 3rem);
+  padding-bottom: clamp(3rem, 7.5vh, 5.75rem);
+}
+
+/* Opaque GPU-composited 1px seam guards prevent hardware YUV video quad edge bleed */
+.actStage::before,
+.todayIntroColumn::before,
+.domainBeat::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 1px;
+  z-index: 5;
+  transform: translateZ(0);
+  pointer-events: none;
+  background-color: #090b0f;
+}
+
+.actStage::after,
+.todayIntroColumn::after,
+.domainBeat::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  z-index: 5;
+  transform: translateZ(0);
+  pointer-events: none;
+  background-color: #181a1f;
+}
+
+.visualLayer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 1px;
+  right: 1px;
+  z-index: 0;
+  overflow: hidden;
+  contain: strict;
+  isolation: isolate;
+  clip-path: inset(0);
+  transform: translateZ(0);
+  pointer-events: none;
+  background-color: inherit;
+}
+
+.mediaParallaxInner {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform;
+}
+
+.directionalLight {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(
+    112deg,
+    rgba(229, 231, 235, 0) 28%,
+    rgba(229, 231, 235, 0.045) 50%,
+    rgba(229, 231, 235, 0) 72%
+  );
+  will-change: transform, opacity;
+}
+
+/* Distinct era tonal/sharpness signature per visual act */
+.visualEarly {
+  filter: saturate(0) contrast(1.06) brightness(0.84) blur(0.45px);
+}
+
+.visualRise3d {
+  filter: saturate(0.75) contrast(1.05) brightness(0.94);
+}
+
+.visualModern,
+.visualDomain {
+  filter: saturate(1) contrast(1.04) brightness(1);
+}
+
+.svgArt {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.eraScrim {
+  position: absolute;
+  inset: -2px;
+  z-index: 3;
+  pointer-events: none;
+  background:
+    linear-gradient(
+      to top,
+      rgba(9, 9, 11, 0.94) 0%,
+      rgba(9, 9, 11, 0.78) 32%,
+      rgba(9, 9, 11, 0.22) 64%,
+      rgba(9, 9, 11, 0.36) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(9, 9, 11, 0.5) 0%,
+      rgba(9, 9, 11, 0.06) 18%,
+      rgba(9, 9, 11, 0) 84%,
+      rgba(9, 9, 11, 0.5) 100%
+    );
+}
+
+.editorialOverlay {
+  position: relative;
+  z-index: 2;
+  max-width: 44rem;
+  will-change: transform, opacity;
+}
+
+.todayEditorial {
+  position: relative;
+  z-index: 2;
+  max-width: 40rem;
+  will-change: transform;
+}
+
+.todayRule {
+  width: clamp(3rem, 5vw, 5.5rem);
+  height: 1px;
+  background-color: rgba(229, 231, 235, 0.36);
+  margin-top: 0.4rem;
+  margin-bottom: 1.05rem;
+  transform-origin: left center;
+}
+
+.actCode {
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-meta);
+  margin-bottom: 0.65rem;
+}
+
+.actTitle {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.3rem + 2.8vw, 4.5rem);
+  font-weight: 600;
+  line-height: 0.98;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  margin-bottom: 0.75rem;
+}
+
+.domainTitle {
+  font-family: var(--font-display);
+  font-size: clamp(1.5rem, 1.15rem + 1.55vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  margin-bottom: 0.6rem;
+}
+
+.actCaption {
+  font-family: var(--font-body);
+  font-size: clamp(0.9375rem, 0.88rem + 0.3vw, 1.1875rem);
+  line-height: 1.5;
+  color: var(--ink-secondary);
+  max-width: 44ch;
+  margin-bottom: 0.95rem;
+}
+
+.placeholderTag {
+  display: inline-block;
+  font-family: var(--font-tech);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+  background-color: rgba(9, 9, 11, 0.84);
+  border: 1px solid var(--border-hairline);
+  padding: 0.32rem 0.6rem;
+}
+
+/* ScrollTrigger-driven Progressive Visual Fidelity Optical Overlays */
+.fidelityExposure {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 45%,
+    rgba(7, 8, 10, 0.25) 0%,
+    rgba(7, 8, 10, 0.92) 100%
+  );
+  opacity: 0.48;
+  will-change: opacity;
+}
+
+.fidelityScanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(229, 231, 235, 0.16) 0px,
+    rgba(229, 231, 235, 0.16) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  opacity: 0.36;
+  will-change: opacity;
+}
+
+.fidelityGrain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 4;
+  pointer-events: none;
+  opacity: 0.14;
+  will-change: opacity;
+}
+
+.verticalExitSection {
+  min-height: 28dvh;
+  width: 100%;
+  background-color: var(--bg-void);
+  border-top: 1px solid var(--border-hairline);
+}
+
+@media (max-width: 767px) {
+  .track {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+  }
+
+  .actEarly,
+  .actRise3d,
+  .actModern {
+    width: 100%;
+    height: auto;
+    min-height: 68dvh;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .actTodayGroup {
+    width: 100%;
+    height: auto;
+    flex-direction: column;
+  }
+
+  .todayIntroColumn,
+  .domainBeat {
+    flex: 0 0 auto;
+    flex-basis: auto;
+    width: 100%;
+    height: auto;
+    min-height: 52dvh;
+    border-bottom: 1px solid var(--border-hairline);
+    padding-bottom: 2.5rem;
+  }
+
+  .actStage::before,
+  .todayIntroColumn::before,
+  .domainBeat::before,
+  .actStage::after,
+  .todayIntroColumn::after,
+  .domainBeat::after {
+    content: none;
+  }
+
+  .visualLayer {
+    left: 0;
+    right: 0;
+  }
+
+  .mediaParallaxInner {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .directionalLight,
+  .fidelityExposure,
+  .fidelityScanlines,
+  .fidelityGrain {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+  }
+
+  .actEarly,
+  .actRise3d,
+  .actModern {
+    width: 100%;
+    height: auto;
+    min-height: 68dvh;
+    padding-bottom: 2.5rem;
+    border-bottom: 1px solid var(--border-hairline);
+  }
+
+  .actTodayGroup {
+    width: 100%;
+    height: auto;
+    flex-direction: column;
+  }
+
+  .todayIntroColumn,
+  .domainBeat {
+    flex: 0 0 auto;
+    flex-basis: auto;
+    width: 100%;
+    height: auto;
+    min-height: 52dvh;
+    border-bottom: 1px solid var(--border-hairline);
+    padding-bottom: 2.5rem;
+  }
+
+  .actStage::before,
+  .todayIntroColumn::before,
+  .domainBeat::before,
+  .actStage::after,
+  .todayIntroColumn::after,
+  .domainBeat::after {
+    content: none;
+  }
+
+  .visualLayer {
+    left: 0;
+    right: 0;
+  }
+
+  .mediaParallaxInner {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+  }
+
+  .directionalLight,
+  .fidelityExposure,
+  .fidelityScanlines,
+  .fidelityGrain {
+    display: none;
+  }
+}
