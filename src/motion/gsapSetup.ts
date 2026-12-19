@@ -4,19 +4,16 @@ import { useGSAP } from '@gsap/react';
 import type { OpeningSceneId } from '../types/opening';
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
+gsap.ticker.lagSmoothing(0);
 
 export { gsap, ScrollTrigger, useGSAP };
 
 export const OPENING_TIMING = {
   scene01Start: 0,
-  scene02Start: 1.25,
-  scene03Start: 3.5,
-  scene04Start: 6.8,
+  scene04Start: 0.42,
   showcaseSeek: {
-    '01': 0.55,
-    '02': 2.35,
-    '03': 4.75,
-    '04': 8.35,
+    '01': 0.25,
+    '04': 1.25,
   } satisfies Record<OpeningSceneId, number>,
 } as const;
 
@@ -26,7 +23,7 @@ export function parseSceneQueryParam(): OpeningSceneId | null {
   }
 
   const scene = new URLSearchParams(window.location.search).get('scene');
-  if (scene === '01' || scene === '02' || scene === '03' || scene === '04') {
+  if (scene === '01' || scene === '04') {
     return scene;
   }
 

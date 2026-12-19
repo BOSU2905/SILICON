@@ -223,6 +223,9 @@
   position: relative;
   z-index: 2;
   max-width: 44rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   will-change: transform, opacity;
 }
 
@@ -268,7 +271,7 @@
   line-height: 1.02;
   letter-spacing: -0.025em;
   color: var(--ink-primary);
-  margin-bottom: 0.6rem;
+  margin-bottom: 0.75rem;
 }
 
 .actCaption {
@@ -277,11 +280,14 @@
   line-height: 1.5;
   color: var(--ink-secondary);
   max-width: 44ch;
+  min-height: 3em;
   margin-bottom: 0.95rem;
 }
 
 .placeholderTag {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
+  min-height: 1.875rem;
   font-family: var(--font-tech);
   font-size: 0.6875rem;
   letter-spacing: 0.14em;
@@ -401,9 +407,17 @@
   .fidelityGrain {
     display: none;
   }
+
+  .actCaption {
+    min-height: auto;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .actCaption {
+    min-height: auto;
+  }
+
   .track {
     flex-direction: column;
     width: 100%;

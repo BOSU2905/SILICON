@@ -1,0 +1,517 @@
+.lanePane {
+  --ring-size: clamp(820px, 112vh, 1320px);
+  --apex-inset: clamp(118px, 10.5vw, 194px);
+  position: relative;
+  height: 100%;
+  width: 100%;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  box-sizing: border-box;
+  outline: none;
+  transition: opacity 0.45s ease;
+}
+
+.lanePane[data-side='left'] {
+  padding-left: calc(var(--apex-inset) + clamp(2.6rem, 4vw, 4.75rem));
+  padding-right: clamp(1.5rem, 3vw, 3.5rem);
+  align-items: flex-start;
+}
+
+.lanePane[data-side='right'] {
+  padding-right: calc(var(--apex-inset) + clamp(2.6rem, 4vw, 4.75rem));
+  padding-left: clamp(1.5rem, 3vw, 3.5rem);
+  align-items: flex-end;
+}
+
+.lanePane[data-lane-state='idle'] {
+  opacity: 0.92;
+}
+
+.lanePane[data-lane-state='inactive'] {
+  opacity: 0.72;
+}
+
+.lanePane[data-lane-state='active'],
+.lanePane[data-lane-state='focused'],
+.lanePane[data-lane-state='touch-selected'] {
+  opacity: 1;
+}
+
+.lanePane:focus-visible {
+  box-shadow: inset 0 0 0 1px rgba(242, 242, 240, 0.28);
+}
+
+/* Subtle contextual brand radial illumination field */
+.ambientField {
+  position: absolute;
+  inset: -6%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.28;
+  transition: opacity 0.85s ease;
+  will-change: opacity, transform;
+}
+
+.lanePane[data-vendor='nvidia'] .ambientField {
+  background: radial-gradient(
+    circle at 52% 48%,
+    rgba(118, 185, 0, 0.16) 0%,
+    rgba(118, 185, 0, 0.055) 38%,
+    transparent 72%
+  );
+}
+
+.lanePane[data-vendor='radeon'] .ambientField {
+  background: radial-gradient(
+    circle at 48% 48%,
+    rgba(237, 28, 36, 0.16) 0%,
+    rgba(237, 28, 36, 0.055) 38%,
+    transparent 72%
+  );
+}
+
+.lanePane[data-lane-state='inactive'] .ambientField {
+  opacity: 0.14;
+  animation: none;
+}
+
+.lanePane[data-lane-state='active'] .ambientField,
+.lanePane[data-lane-state='focused'] .ambientField,
+.lanePane[data-lane-state='touch-selected'] .ambientField {
+  opacity: 1;
+  animation: ambientBreathe 7.5s ease-in-out infinite;
+}
+
+@keyframes ambientBreathe {
+  0%,
+  100% {
+    transform: scale(0.985);
+    filter: brightness(0.9);
+  }
+  50% {
+    transform: scale(1.035);
+    filter: brightness(1.08);
+  }
+}
+
+/* Stationary horizontal focal notch pointing to active year dot */
+.focalNotch {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 1px;
+  background: var(--ink-meta);
+  z-index: 4;
+  pointer-events: none;
+  transition: width 0.28s ease, background-color 0.28s ease;
+}
+
+.lanePane[data-lane-state='active'] .focalNotch,
+.lanePane[data-lane-state='focused'] .focalNotch,
+.lanePane[data-lane-state='touch-selected'] .focalNotch {
+  width: 24px;
+  background: var(--ink-primary);
+}
+
+.lanePane[data-side='left'] .focalNotch {
+  left: calc(var(--apex-inset) + 10px);
+}
+
+.lanePane[data-side='right'] .focalNotch {
+  right: calc(var(--apex-inset) + 10px);
+}
+
+/* Opposing oversized CSS circles */
+.circularRing {
+  position: absolute;
+  top: 50%;
+  width: var(--ring-size);
+  height: var(--ring-size);
+  margin-top: calc(var(--ring-size) / -2);
+  border-radius: 50%;
+  border: 1px solid rgba(229, 231, 235, 0.16);
+  transform-origin: center center;
+  transform: rotate(calc(var(--lane-rot, 0) * 1deg));
+  will-change: transform;
+  z-index: 3;
+  pointer-events: none;
+  transition: border-color 0.32s ease;
+}
+
+.lanePane[data-lane-state='active'] .circularRing,
+.lanePane[data-lane-state='focused'] .circularRing,
+.lanePane[data-lane-state='touch-selected'] .circularRing {
+  border-color: var(--border-strong);
+}
+
+.lanePane[data-lane-state='inactive'] .circularRing {
+  border-color: rgba(229, 231, 235, 0.1);
+}
+
+.lanePane[data-side='left'] .circularRing {
+  left: calc(var(--apex-inset) - var(--ring-size));
+}
+
+.lanePane[data-side='right'] .circularRing {
+  right: calc(var(--apex-inset) - var(--ring-size));
+}
+
+.innerOrbitalRule {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(229, 231, 235, 0.08);
+  transform: scale(0.965);
+  pointer-events: none;
+}
+
+.rimTick {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 1px;
+  height: 7px;
+  background: rgba(229, 231, 235, 0.16);
+  transform: translate(-50%, -50%)
+    rotate(calc(var(--tick-angle) * 1deg))
+    translateY(calc(var(--ring-size) / -2 + 3px));
+  pointer-events: none;
+}
+
+.stationAnchor {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 0;
+  height: 0;
+  transform: rotate(calc(var(--station-angle) * 1deg))
+    translateY(calc(var(--ring-size) / -2));
+}
+
+.stationButton {
+  position: relative;
+  width: 0;
+  height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform-origin: center center;
+  transform: rotate(calc(-1deg * (var(--station-angle) + var(--lane-rot, 0))));
+  transition: opacity 0.28s ease;
+  pointer-events: auto;
+}
+
+.stationButton[data-visibility='hidden'] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.stationButton[data-visibility='adjacent'] {
+  opacity: 0.56;
+}
+
+.stationButton[data-visibility='adjacent']:hover,
+.stationButton[data-visibility='adjacent']:focus-visible {
+  opacity: 0.95;
+  outline: none;
+}
+
+.stationButton[data-visibility='active'] {
+  opacity: 1;
+}
+
+.stationButton:focus-visible .stationYearTag {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 4px;
+}
+
+.stationDot {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1px solid rgba(229, 231, 235, 0.55);
+  background: var(--bg-void);
+  transform: translate(-50%, -50%);
+  transition: transform 0.28s ease, background-color 0.28s ease, border-color 0.28s ease;
+}
+
+.stationButton[data-visibility='active'] .stationDot {
+  transform: translate(-50%, -50%) scale(1.45);
+  border-color: var(--ink-primary);
+  background: var(--ink-primary);
+}
+
+.lanePane[data-vendor='nvidia']:not([data-lane-state='inactive'])
+  .stationButton[data-visibility='active']
+  .stationDot {
+  border-color: var(--accent-nvidia);
+  background: var(--accent-nvidia);
+}
+
+.lanePane[data-vendor='radeon']:not([data-lane-state='inactive'])
+  .stationButton[data-visibility='active']
+  .stationDot {
+  border-color: var(--accent-radeon);
+  background: var(--accent-radeon);
+}
+
+.stationYearTag {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  font-family: var(--font-tech);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  white-space: nowrap;
+  padding: 0.2rem 0.42rem;
+  border-radius: 2px;
+  background: rgba(9, 9, 11, 0.86);
+  color: var(--ink-secondary);
+  transition: font-size 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.lanePane[data-side='left'] .stationYearTag {
+  right: 16px;
+}
+
+.lanePane[data-side='right'] .stationYearTag {
+  left: 16px;
+}
+
+.stationButton[data-visibility='adjacent'] .stationYearTag {
+  font-size: clamp(0.98rem, 1.2vw, 1.22rem);
+}
+
+.stationButton[data-visibility='active'] .stationYearTag {
+  font-size: clamp(1.45rem, 2.05vw, 2.05rem);
+  color: var(--ink-primary);
+  border: 1px solid var(--border-strong);
+  padding: 0.26rem 0.55rem;
+}
+
+.lanePane[data-lane-state='inactive'] .stationButton[data-visibility='active'] .stationYearTag {
+  color: var(--ink-secondary);
+  border-color: var(--border-hairline);
+}
+
+/* Clean Primary GPU Visual Focus area */
+.gpuFocusStage {
+  position: relative;
+  z-index: 5;
+  width: 100%;
+  max-width: clamp(320px, 31vw, 520px);
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.85rem, 1.5vh, 1.25rem);
+}
+
+.laneHeaderBar {
+  display: flex;
+  align-items: center;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border-hairline);
+  transition: border-color 0.3s ease;
+}
+
+.lanePane[data-vendor='nvidia']:not([data-lane-state='inactive']) .laneHeaderBar {
+  border-bottom-color: rgba(118, 185, 0, 0.62);
+}
+
+.lanePane[data-vendor='radeon']:not([data-lane-state='inactive']) .laneHeaderBar {
+  border-bottom-color: rgba(237, 28, 36, 0.62);
+}
+
+.brandIdentity {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-body);
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+}
+
+.brandDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+}
+
+.lanePane[data-vendor='nvidia'] .brandDot {
+  background: var(--accent-nvidia);
+}
+
+.lanePane[data-vendor='radeon'] .brandDot {
+  background: var(--accent-radeon);
+}
+
+.transitionStage {
+  position: relative;
+}
+
+.incomingContent {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 1.35vh, 1.1rem);
+}
+
+.exitingLayer {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(0.75rem, 1.35vh, 1.1rem);
+  will-change: transform, opacity;
+}
+
+.gpuVisualFrame {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  will-change: transform, opacity, clip-path;
+}
+
+.gpuImageSurface {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: clamp(230px, 40vh, 410px);
+  overflow: hidden;
+  background: #0b0c0e;
+  border: 1px solid var(--border-hairline);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gpuPhoto {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  filter: grayscale(14%) contrast(1.06);
+  display: block;
+  transition: filter 0.35s ease;
+}
+
+.lanePane[data-lane-state='inactive'] .gpuPhoto {
+  filter: grayscale(55%) brightness(0.84);
+}
+
+.gpuPlaceholderSurface {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  max-height: clamp(230px, 40vh, 410px);
+  border: 1px dashed rgba(229, 231, 235, 0.22);
+  background: linear-gradient(180deg, rgba(22, 24, 29, 0.66) 0%, rgba(10, 11, 14, 0.94) 100%);
+  padding: 1.15rem;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.placeholderMeta {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  color: var(--ink-meta);
+}
+
+.placeholderCenterSilhouette {
+  margin: auto 0;
+  padding-left: 0.8rem;
+  border-left: 2px solid var(--border-strong);
+  display: flex;
+  flex-direction: column;
+  gap: 0.22rem;
+}
+
+.lanePane[data-vendor='nvidia'] .placeholderCenterSilhouette {
+  border-left-color: var(--accent-nvidia);
+}
+
+.lanePane[data-vendor='radeon'] .placeholderCenterSilhouette {
+  border-left-color: var(--accent-radeon);
+}
+
+.placeholderModelGhost {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 1.55vw, 1.55rem);
+  font-weight: 500;
+  color: var(--ink-primary);
+}
+
+.placeholderNotice {
+  font-family: var(--font-body);
+  font-size: 0.7rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-meta);
+}
+
+.imageCredit {
+  font-family: var(--font-body);
+  font-size: 0.72rem;
+  color: var(--ink-meta);
+}
+
+.productIdentity {
+  display: flex;
+  flex-direction: column;
+  gap: 0.18rem;
+}
+
+.activeYearDisplay {
+  font-family: var(--font-tech);
+  font-size: clamp(1.25rem, 1.65vw, 1.7rem);
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  color: var(--ink-secondary);
+  will-change: transform, opacity;
+}
+
+.productTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.55rem, 2.35vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  color: var(--ink-primary);
+  will-change: transform, opacity;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ambientField {
+    animation: none !important;
+  }
+}

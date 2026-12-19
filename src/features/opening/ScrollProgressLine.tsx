@@ -25,6 +25,7 @@ export function ScrollProgressLine({ isVisible }: ScrollProgressLineProps) {
         end: () => Math.max(1, document.documentElement.scrollHeight - window.innerHeight),
         scrub: true,
         invalidateOnRefresh: true,
+        refreshPriority: -1,
       },
     });
 

@@ -1,49 +1,9 @@
 import type {
   EvolutionActData,
   GpuApplicationBeat,
-  MontagePlate,
   OpeningHeroContent,
   TemporaryAssetRecord,
 } from '../types/opening';
-
-export const MONTAGE_PLATES: readonly MontagePlate[] = [
-  {
-    id: 'raster',
-    indexLabel: '03.1 // SIGNAL TO FRAME',
-    title: 'FROM SEQUENTIAL SIGNALS TO VISUAL SPACE',
-    subtitle: 'Raster Scanline Matrix',
-    thematicNote:
-      'Sequential computation begins addressing two-dimensional spatial light across discrete timing intervals.',
-    provenanceTag: 'TEMPORARY PROCEDURAL PLATE 01/04 — NON-ARCHIVAL PLACEHOLDER',
-  },
-  {
-    id: 'wireframe',
-    indexLabel: '03.2 // DEPTH PROJECTION',
-    title: 'GEOMETRY IN REAL TIME',
-    subtitle: 'Wireframe Perspective Projection',
-    thematicNote:
-      'Coordinates fold into three-dimensional perspective volumes, turning abstract math into navigable synthetic space.',
-    provenanceTag: 'TEMPORARY PROCEDURAL PLATE 02/04 — NON-ARCHIVAL PLACEHOLDER',
-  },
-  {
-    id: 'parallel',
-    indexLabel: '03.3 // MASSIVE CONCURRENCY',
-    title: 'PARALLEL SHIFT',
-    subtitle: 'Synchronized Compute Core Array',
-    thematicNote:
-      'Dedicated silicon trades single-thread latency for thousands of coordinated arithmetic pipelines firing together.',
-    provenanceTag: 'TEMPORARY PROCEDURAL PLATE 03/04 — NON-ARCHIVAL PLACEHOLDER',
-  },
-  {
-    id: 'lithography',
-    indexLabel: '03.4 // DENSE SILICON',
-    title: 'ARCHITECTURE IN SILICON',
-    subtitle: 'Lithographic Die Topology',
-    thematicNote:
-      'Every rendering breakthrough rests inside billions of tightly routed transistors etched onto dark crystalline wafers.',
-    provenanceTag: 'TEMPORARY PROCEDURAL PLATE 04/04 — NON-ARCHIVAL PLACEHOLDER',
-  },
-];
 
 export const HERO_CONTENT: OpeningHeroContent = {
   brandMark: 'SILICON',
@@ -87,19 +47,20 @@ export const EVOLUTION_ACTS: readonly EvolutionActData[] = [
     caption:
       'Polygonal geometry, surface textures, and early spatial rendering.',
     placeholderTag:
-      '© 2006 BLENDER FOUNDATION / NIMK · ELEPHANTS DREAM · CC-BY 3.0 US',
+      '© 2006 BLENDER FOUNDATION / NIMK · ELEPHANTS DREAM · CC-BY 2.5',
     authenticityClass: 'authentic-historical',
     video: {
       webmSrc: '/media/ch01/act02-elephants-dream.webm',
       mp4Src: '/media/ch01/act02-elephants-dream.mp4',
       posterSrc: '/media/ch01/act02-elephants-dream-poster.webp',
-      width: 640,
-      height: 360,
+      width: 1920,
+      height: 1080,
       authenticityClass: 'authentic-historical',
       creditLine:
         '© copyright 2006, Blender Foundation / Netherlands Media Art Institute / www.elephantsdream.org',
-      licenseLabel: 'CC-BY 3.0 US',
-      sourceUrl: 'https://archive.org/details/ElephantsDream',
+      licenseLabel: 'CC-BY 2.5',
+      sourceUrl:
+        'https://commons.wikimedia.org/wiki/File:Elephants_Dream_(2006).webm',
     },
   },
   {
@@ -115,8 +76,8 @@ export const EVOLUTION_ACTS: readonly EvolutionActData[] = [
       webmSrc: '/media/ch01/act03-nasa-aerosols.webm',
       mp4Src: '/media/ch01/act03-nasa-aerosols.mp4',
       posterSrc: '/media/ch01/act03-nasa-aerosols-poster.webp',
-      width: 1280,
-      height: 720,
+      width: 1920,
+      height: 1080,
       authenticityClass: 'modern-illustrative',
       creditLine: 'Courtesy of NASA / Goddard Space Flight Center (2017)',
       licenseLabel: 'Public Domain',
@@ -148,8 +109,8 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
       webmSrc: '/media/ch01/act04-gaming-elden-ring.webm',
       mp4Src: '/media/ch01/act04-gaming-elden-ring.mp4',
       posterSrc: '/media/ch01/act04-gaming-elden-ring-poster.webp',
-      width: 960,
-      height: 540,
+      width: 1920,
+      height: 1080,
       authenticityClass: 'modern-illustrative',
       creditLine: 'Bandai Namco Entertainment America — ELDEN RING (2022)',
       licenseLabel: 'CC-BY 3.0',
@@ -168,8 +129,8 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
       webmSrc: '/media/ch01/act04-vfx-tears-of-steel.webm',
       mp4Src: '/media/ch01/act04-vfx-tears-of-steel.mp4',
       posterSrc: '/media/ch01/act04-vfx-tears-of-steel-poster.webp',
-      width: 864,
-      height: 360,
+      width: 1920,
+      height: 800,
       authenticityClass: 'modern-illustrative',
       creditLine: '(CC) Blender Foundation | mango.blender.org (2012)',
       licenseLabel: 'CC-BY 3.0',
@@ -187,8 +148,8 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
       webmSrc: '/media/ch01/act04-eng-artemis-cfd.webm',
       mp4Src: '/media/ch01/act04-eng-artemis-cfd.mp4',
       posterSrc: '/media/ch01/act04-eng-artemis-cfd-poster.webp',
-      width: 854,
-      height: 480,
+      width: 1920,
+      height: 1080,
       authenticityClass: 'modern-illustrative',
       creditLine: 'Courtesy of NASA Ames Research Center (2021)',
       licenseLabel: 'Public Domain',
@@ -207,8 +168,8 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
       webmSrc: '/media/ch01/act04-ai-supercomputer-racks.webm',
       mp4Src: '/media/ch01/act04-ai-supercomputer-racks.mp4',
       posterSrc: '/media/ch01/act04-ai-supercomputer-racks-poster.webp',
-      width: 960,
-      height: 540,
+      width: 1280,
+      height: 720,
       authenticityClass: 'modern-illustrative',
       creditLine: 'Courtesy of NASA Ames Research Center (2019)',
       licenseLabel: 'Public Domain',
@@ -227,8 +188,8 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
       webmSrc: '/media/ch01/act04-sci-fermi-pulsar.webm',
       mp4Src: '/media/ch01/act04-sci-fermi-pulsar.mp4',
       posterSrc: '/media/ch01/act04-sci-fermi-pulsar-poster.webp',
-      width: 960,
-      height: 540,
+      width: 1920,
+      height: 1080,
       authenticityClass: 'modern-illustrative',
       creditLine: 'Courtesy of NASA / Goddard Space Flight Center (2018)',
       licenseLabel: 'Public Domain',
@@ -239,17 +200,6 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
 ];
 
 export const TEMPORARY_ASSET_REGISTER: readonly TemporaryAssetRecord[] = [
-  {
-    id: 'ASSET-TMP-01',
-    scene: 'Opening Scene 03 — Cinematic Montage',
-    kind: '4 Monochrome SVG Procedural Plates',
-    authenticityClass: 'procedural-placeholder',
-    source: 'Internal inline vector schematics authored in SceneMontage.tsx',
-    license: 'Project-owned temporary placeholder',
-    fileSize: 'Inline SVG (< 8 KB combined)',
-    replacementRequirement:
-      'Replace with licensing-cleared archival computer graphics footage verified under HISTORICAL_SOURCE_POLICY.md (OD-011).',
-  },
   {
     id: 'ASSET-TMP-02',
     scene: 'Opening Scene 04 — Fullscreen Video Hero',
@@ -278,52 +228,52 @@ export const TEMPORARY_ASSET_REGISTER: readonly TemporaryAssetRecord[] = [
   {
     id: 'ASSET-CH01-01',
     scene: 'Chapter 01 Act 01 — Early Computing',
-    kind: 'Cleared Archival CRT Video (640 × 480, 24 fps, 7.58s)',
+    kind: 'Cleared Archival CRT Video (640 × 480 native, 29.97 fps, 7.61s)',
     authenticityClass: 'authentic-historical',
     source:
-      'On Guard! The Story of SAGE (ca. 1956, IBM Corp. / Prelinger Archives) — excerpt 336s–343.5s',
+      'On Guard! The Story of SAGE (ca. 1956, IBM Corp. / Prelinger Archives) — excerpt 336s–343.58s (native 480p max; no artificial upscale)',
     license: 'Public Domain (creativecommons.org/licenses/publicdomain/)',
     fileSize:
-      'Raw 76,358,972 B -> WebM VP9: 307,351 B | MP4: 408,933 B | Poster WebP: 6,652 B',
+      'Raw 76,358,972 B -> WebM VP9: 596,266 B | MP4: 982,220 B | Poster WebP: 8,436 B',
     replacementRequirement:
-      'Creative Director audit under PROPOSED HISTORICAL_SOURCE_POLICY.md before permanent promotion.',
+      'Creative Director audit under PROPOSED HISTORICAL_SOURCE_POLICY.md; retains native 640×480 until/unless a verified museum HD 16mm telecine scan becomes available.',
   },
   {
     id: 'ASSET-CH01-02',
     scene: 'Chapter 01 Act 02 — Rise of 3D',
-    kind: 'Cleared Historical 3D Open-Movie Excerpt (640 × 360, 24 fps, 7.50s)',
+    kind: 'Cleared Historical 3D Open-Movie Excerpt (1920 × 1080, 24 fps, 7.50s)',
     authenticityClass: 'authentic-historical',
     source:
-      'Elephants Dream (2006, Blender Foundation / NIMK) — excerpt 92s–99.5s',
-    license: 'Creative Commons Attribution 3.0 US (CC-BY 3.0 US)',
+      'Elephants Dream (2006, Blender Foundation / NIMK) via Wikimedia Commons 1080p master — excerpt ~90.5s–98.0s',
+    license: 'Creative Commons Attribution 2.5 (CC-BY 2.5)',
     fileSize:
-      'Raw 67,835,590 B -> WebM VP9: 729,160 B | MP4: 666,289 B | Poster WebP: 33,226 B',
+      '1080p window 65,993,284 B -> WebM VP9: 2,445,586 B | MP4: 4,025,390 B | Poster WebP: 231,028 B',
     replacementRequirement:
       'Maintain verbatim attribution credit; Creative Director review vs 1997 NASA SVS backup (a000003.mp4).',
   },
   {
     id: 'ASSET-CH01-03',
     scene: 'Chapter 01 Act 03 — Modern Graphics',
-    kind: 'Cleared HD Volumetric Simulation Excerpt (1280 × 720, 24 fps, 8.08s)',
+    kind: 'Cleared Full HD Volumetric Simulation Excerpt (1920 × 1080, 29.97 fps, 8.01s)',
     authenticityClass: 'modern-illustrative',
     source:
-      'NASA GSFC 2017 Hurricanes & Aerosols Simulation — excerpt 12s–20s',
+      'NASA GSFC 2017 Hurricanes & Aerosols Simulation (~orig 1080p master) — excerpt 12s–20s',
     license: 'US Government Public Domain',
     fileSize:
-      'Raw 37,234,727 B -> WebM VP9: 1,295,685 B | MP4: 1,609,373 B | Poster WebP: 73,382 B',
+      'Orig 1080p master 248,756,053 B -> WebM VP9: 3,008,623 B | MP4: 4,950,233 B | Poster WebP: 215,476 B',
     replacementRequirement:
       'Supplement or swap with official GPU hardware/rendering b-roll only after written NVIDIA/AMD press clearance.',
   },
   {
     id: 'ASSET-CH01-04',
-    scene: 'Chapter 01 Today Disciplines (5 Verified Real Video Clips)',
-    kind: '5 Web-Optimized Clips (Gaming, Cinema, Engineering, Intelligence HW, Science)',
+    scene: 'Chapter 01 Today Disciplines (5 Verified Real HD/Full HD Video Clips)',
+    kind: '5 Web-Optimized HD/FHD Clips (Gaming 1080p, Cinema 1920×800, Engineering 1080p ~orig, Intelligence 720p native max, Science 1080p)',
     authenticityClass: 'modern-illustrative',
     source:
-      'ELDEN RING Free Colosseum Update Trailer / Bandai Namco Entertainment America (CC-BY 3.0), Tears of Steel (CC-BY 3.0), NASA Ames Artemis CFD (PD), NASA Ames Modular Supercomputing Hardware (PD), NASA GSFC Fermi Pulsar (PD)',
+      'ELDEN RING Free Colosseum Update Trailer / Bandai Namco Entertainment America (4K master, CC-BY 3.0), Tears of Steel (1920×800 master, CC-BY 3.0), NASA Ames Artemis CFD (~orig 1080p24 18.7 Mbps master, PD), NASA Ames Modular Supercomputing Hardware (~large 720p native max, PD), NASA GSFC Fermi Pulsar (~large 1080p master, PD)',
     license: 'CC-BY 3.0 (Gaming, Cinema) / US Government Public Domain (Engineering, Intelligence, Science)',
     fileSize:
-      'Gaming WebM 1,015,240 B (MP4 1,339,128 B) | Cinema WebM 560,560 B (MP4 600,168 B) | Engineering WebM 1,029,391 B (MP4 1,286,149 B) | Intelligence WebM 385,571 B (MP4 376,827 B) | Science WebM 945,498 B (MP4 1,208,232 B)',
+      'Gaming WebM 2,627,151 B (MP4 4,514,600 B, WebP 176,058 B) | Cinema WebM 1,752,826 B (MP4 3,032,038 B, WebP 68,848 B) | Engineering WebM 3,945,433 B (MP4 6,722,969 B, WebP 206,242 B) | Intelligence WebM 1,146,116 B (MP4 2,036,492 B, WebP 57,394 B) | Science WebM 2,107,131 B (MP4 3,651,968 B, WebP 136,354 B)',
     replacementRequirement:
       'Optional upgrade to Cyberpunk 2077 Path Tracing capture remains gated on written CD PROJEKT RED clearance under HISTORICAL_SOURCE_POLICY.md (OD-011).',
   },

@@ -1,6 +1,4 @@
-export type OpeningSceneId = '01' | '02' | '03' | '04';
-
-export type MontagePlateId = 'raster' | 'wireframe' | 'parallel' | 'lithography';
+export type OpeningSceneId = '01' | '04';
 
 export type EvolutionActId = 'act-01' | 'act-02' | 'act-03' | 'act-04';
 
@@ -27,15 +25,6 @@ export interface VideoAssetSpec {
   readonly creditLine: string;
   readonly licenseLabel: string;
   readonly sourceUrl: string;
-}
-
-export interface MontagePlate {
-  readonly id: MontagePlateId;
-  readonly indexLabel: string;
-  readonly title: string;
-  readonly subtitle: string;
-  readonly thematicNote: string;
-  readonly provenanceTag: string;
 }
 
 export interface OpeningHeroContent {

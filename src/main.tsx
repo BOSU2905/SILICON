@@ -5,6 +5,10 @@ import './styles/tokens.css';
 import './styles/global.css';
 import { App } from './app/App';
 
+if (typeof window !== 'undefined' && 'scrollRestoration' in window.history) {
+  window.history.scrollRestoration = 'manual';
+}
+
 const rootElement = document.getElementById('root');
 
 if (!rootElement) {

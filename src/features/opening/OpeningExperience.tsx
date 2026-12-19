@@ -1,5 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { MONTAGE_PLATES } from '../../data/openingData';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useOpeningAssetLoader } from '../../hooks/useOpeningAssetLoader';
 import {
   OPENING_TIMING,
@@ -9,11 +8,16 @@ import {
   useGSAP,
 } from '../../motion/gsapSetup';
 import type { OpeningSceneId } from '../../types/opening';
+import { ChapterTwoMindsBehind } from '../chapterTwo/ChapterTwoMindsBehind';
+import { ChapterThreeDualCircular } from '../chapterThreeDualCircular/ChapterThreeDualCircular';
+import { isChapterUnlocked } from '../navigation/chapterProgression';
+import {
+  resolveChapterAnchorY,
+  useChapterProgression,
+} from '../navigation/useChapterProgression';
 import { ChapterOneEvolutionMontage } from './ChapterOneEvolutionMontage';
 import { SceneHero } from './SceneHero';
 import { SceneLoading } from './SceneLoading';
-import { SceneMontage } from './SceneMontage';
-import { SceneTunnel } from './SceneTunnel';
 import { ScrollProgressLine } from './ScrollProgressLine';
 import styles from './OpeningExperience.module.css';
 
@@ -25,43 +29,142 @@ export function OpeningExperience() {
 
   const timelineRef = useRef<gsap.core.Timeline | null>(null);
   const postLoadFnRef = useRef<(() => void) | null>(null);
-  const skipFnRef = useRef<(() => void) | null>(null);
   const mountTimeRef = useRef<number>(0);
   const postLoadStartedRef = useRef<boolean>(false);
-  const skippedRef = useRef<boolean>(false);
+  const didRestoreChapterRef = useRef<boolean>(false);
+
+  const progression = useChapterProgression();
+  const {
+    currentChapter,
+    highestUnlockedChapter,
+    completedChapters,
+    initialTargetChapter,
+    currentChapterRef,
+    highestUnlockedRef,
+    isProgrammaticScrollRef,
+    completeChapter,
+    setActiveChapter,
+    navigateToChapter,
+  } = progression;
 
   const requestedSceneRef = useRef<OpeningSceneId | null>(parseSceneQueryParam());
+  const requestedScene = requestedSceneRef.current;
 
-  const [activeScene, setActiveScene] = useState<OpeningSceneId>(
-    () => requestedSceneRef.current ?? '01',
+  const isRestoringLaterChapter =
+    initialTargetChapter !== 'hero' && requestedScene !== '01';
+  const bypassLoader = requestedScene === '04' || isRestoringLaterChapter;
+
+  const [activeScene, setActiveScene] = useState<OpeningSceneId>(() =>
+    bypassLoader ? '04' : (requestedSceneRef.current ?? '01'),
   );
   const [isReducedMotion, setIsReducedMotion] = useState(false);
 
-  const requestedScene = requestedSceneRef.current;
-  const bypassLoader =
-    requestedScene === '02' ||
-    requestedScene === '03' ||
-    requestedScene === '04';
+  const activeSceneRef = useRef<OpeningSceneId>(activeScene);
+  activeSceneRef.current = activeScene;
+
+  const completeChapterRef = useRef(completeChapter);
+  const setActiveChapterRef = useRef(setActiveChapter);
+  completeChapterRef.current = completeChapter;
+  setActiveChapterRef.current = setActiveChapter;
 
   const loader = useOpeningAssetLoader({
     reducedMotion: isReducedMotion,
     bypass: bypassLoader,
   });
 
+  // Deterministic initial scroll posture when restoring or starting at Hero
+  useLayoutEffect(() => {
+    if (initialTargetChapter === 'hero') {
+      window.scrollTo(0, 0);
+    }
+  }, [initialTargetChapter]);
+
+  // Refresh ScrollTrigger coordinates whenever a newly unlocked downstream chapter mounts
+  useEffect(() => {
+    const rafId = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => {
+      window.cancelAnimationFrame(rafId);
+    };
+  }, [highestUnlockedChapter]);
+
+  // Restore scroll deterministically to the saved valid chapter on reload
+  useEffect(() => {
+    if (initialTargetChapter === 'hero' || didRestoreChapterRef.current) {
+      return;
+    }
+
+    didRestoreChapterRef.current = true;
+    isProgrammaticScrollRef.current = true;
+
+    const performRestore = () => {
+      ScrollTrigger.refresh();
+      const targetY = resolveChapterAnchorY(initialTargetChapter);
+      const offsetY =
+        initialTargetChapter === 'ch03' &&
+        ScrollTrigger.getById('ch03c-dual-pin')
+          ? targetY + 8
+          : targetY;
+      window.scrollTo({ top: offsetY, behavior: 'auto' });
+    };
+
+    const raf1 = window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(performRestore);
+    });
+
+    const settleTimer = window.setTimeout(() => {
+      performRestore();
+      window.setTimeout(() => {
+        isProgrammaticScrollRef.current = false;
+      }, 280);
+    }, 520);
+
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      window.clearTimeout(settleTimer);
+    };
+  }, [initialTargetChapter, isProgrammaticScrollRef]);
+
   // Recalculate ScrollTrigger coordinates cleanly once custom webfonts settle
   useEffect(() => {
     let active = true;
     if (document.fonts && typeof document.fonts.ready?.then === 'function') {
       document.fonts.ready.then(() => {
-        if (active) {
-          ScrollTrigger.refresh();
+        if (!active) {
+          return;
         }
+        if (
+          initialTargetChapter === 'hero' &&
+          currentChapterRef.current === 'hero' &&
+          window.scrollY < 4
+        ) {
+          window.scrollTo(0, 0);
+        }
+        const wasLocked = isProgrammaticScrollRef.current;
+        isProgrammaticScrollRef.current = true;
+        ScrollTrigger.refresh();
+        if (
+          initialTargetChapter !== 'hero' &&
+          currentChapterRef.current === initialTargetChapter
+        ) {
+          const targetY = resolveChapterAnchorY(initialTargetChapter);
+          const offsetY =
+            initialTargetChapter === 'ch03' &&
+            ScrollTrigger.getById('ch03c-dual-pin')
+              ? targetY + 8
+              : targetY;
+          window.scrollTo({ top: offsetY, behavior: 'auto' });
+        }
+        window.requestAnimationFrame(() => {
+          isProgrammaticScrollRef.current = wasLocked;
+        });
       });
     }
     return () => {
       active = false;
     };
-  }, []);
+  }, [currentChapterRef, initialTargetChapter, isProgrammaticScrollRef]);
 
   useGSAP(
     (_context, contextSafe) => {
@@ -81,6 +184,7 @@ export function OpeningExperience() {
               autoAlpha: 0,
               pointerEvents: 'none',
             });
+            gsap.set('[data-scene="01"]', { autoAlpha: 0 });
             gsap.set('[data-hero-topbar]', { autoAlpha: 1 });
             gsap.set('[data-hero-title]', {
               clipPath: 'inset(0% 0% 0% 0%)',
@@ -92,32 +196,21 @@ export function OpeningExperience() {
               y: 0,
               autoAlpha: 1,
             });
+            activeSceneRef.current = '04';
             setActiveScene('04');
             ScrollTrigger.refresh();
           };
 
-          if (prefersReduced) {
-            if (requestedScene && requestedScene !== '04') {
+          if (prefersReduced || bypassLoader) {
+            if (requestedScene === '01' && !isRestoringLaterChapter) {
               gsap.set('[data-intro-overlay]', {
                 autoAlpha: 1,
                 pointerEvents: 'auto',
               });
-              gsap.set('[data-scene="01"], [data-scene="02"], [data-scene="03"]', {
-                autoAlpha: 0,
-              });
-              gsap.set(`[data-scene="${requestedScene}"]`, { autoAlpha: 1 });
-              if (requestedScene === '01') {
-                gsap.set('[data-loading-cluster]', { autoAlpha: 1 });
-              } else if (requestedScene === '02') {
-                gsap.set('[data-tunnel-frame]', { autoAlpha: 0.45, scale: 1, z: 0 });
-                gsap.set('[data-tunnel-crosshair], [data-tunnel-caption]', { autoAlpha: 1 });
-              } else if (requestedScene === '03') {
-                gsap.set('[data-montage-plate]', { autoAlpha: 0 });
-                gsap.set('[data-montage-plate="0"]', { autoAlpha: 1 });
-                gsap.set('[data-montage-visual="0"]', { scale: 1 });
-                gsap.set('[data-montage-caption="0"]', { autoAlpha: 1, x: 0 });
-              }
-              setActiveScene(requestedScene);
+              gsap.set('[data-scene="01"]', { autoAlpha: 1 });
+              gsap.set('[data-loading-cluster]', { autoAlpha: 1 });
+              activeSceneRef.current = '01';
+              setActiveScene('01');
             } else {
               heroRevealImmediate();
             }
@@ -126,31 +219,13 @@ export function OpeningExperience() {
 
           mountTimeRef.current = performance.now();
           postLoadStartedRef.current = false;
-          skippedRef.current = false;
 
           gsap.set('[data-intro-overlay]', {
             autoAlpha: 1,
             pointerEvents: 'auto',
           });
           gsap.set('[data-scene="01"]', { autoAlpha: 1 });
-          gsap.set('[data-scene="02"], [data-scene="03"]', { autoAlpha: 0 });
           gsap.set('[data-loading-cluster]', { autoAlpha: 0 });
-
-          const frameCount = 7;
-          for (let i = 0; i < frameCount; i += 1) {
-            gsap.set(`[data-tunnel-frame="${i}"]`, {
-              z: -160 - i * 185,
-              scale: 0.78 - i * 0.08,
-              autoAlpha: Math.max(0.2, 0.88 - i * 0.09),
-            });
-          }
-          gsap.set('[data-tunnel-crosshair], [data-tunnel-caption]', { autoAlpha: 0 });
-
-          MONTAGE_PLATES.forEach((_, index) => {
-            gsap.set(`[data-montage-plate="${index}"]`, { autoAlpha: 0 });
-            gsap.set(`[data-montage-visual="${index}"]`, { scale: 1.05 });
-            gsap.set(`[data-montage-caption="${index}"]`, { autoAlpha: 0, x: -16 });
-          });
 
           gsap.set('[data-hero-topbar]', { autoAlpha: 0 });
           gsap.set('[data-hero-title]', {
@@ -164,27 +239,48 @@ export function OpeningExperience() {
             autoAlpha: 1,
           });
 
-          const buildOpeningSequence = (includeScene01Dwell: boolean) => {
+          const buildLoadingToHero = (includeScene01Dwell: boolean) => {
             const tl = gsap.timeline({
               defaults: { ease: 'power2.out' },
               onComplete: () => {
+                activeSceneRef.current = '04';
                 setActiveScene('04');
+                if (
+                  initialTargetChapter === 'hero' &&
+                  currentChapterRef.current === 'hero' &&
+                  window.scrollY < 4
+                ) {
+                  window.scrollTo(0, 0);
+                }
                 ScrollTrigger.refresh();
+                const revealSt = ScrollTrigger.getById('hero-to-ch01-reveal');
+                if (
+                  initialTargetChapter === 'hero' &&
+                  window.scrollY < 4 &&
+                  revealSt &&
+                  revealSt.progress < 0.02
+                ) {
+                  revealSt.animation?.progress(0);
+                  gsap.set('[data-chapter-reveal]', { xPercent: 100 });
+                }
               },
             });
 
             if (includeScene01Dwell) {
               tl.addLabel('scene-01', OPENING_TIMING.scene01Start)
-                .call(() => setActiveScene('01'), undefined, 'scene-01')
+                .call(() => {
+                  activeSceneRef.current = '01';
+                  setActiveScene('01');
+                }, undefined, 'scene-01')
                 .to(
                   '[data-loading-cluster]',
-                  { autoAlpha: 1, duration: 0.3, ease: 'power2.out' },
-                  'scene-01+=0.04',
+                  { autoAlpha: 1, duration: 0.28, ease: 'power2.out' },
+                  'scene-01+=0.02',
                 )
                 .to(
                   '[data-scene="01"]',
                   { autoAlpha: 0, duration: 0.28, ease: 'power2.inOut' },
-                  'scene-01+=0.98',
+                  'scene-01+=0.42',
                 );
             } else {
               tl.to(
@@ -194,78 +290,18 @@ export function OpeningExperience() {
               );
             }
 
-            const base02 = includeScene01Dwell ? OPENING_TIMING.scene02Start : 0.26;
-            const base03 = includeScene01Dwell ? OPENING_TIMING.scene03Start : base02 + 2.25;
-            const base04 = includeScene01Dwell ? OPENING_TIMING.scene04Start : base03 + 3.25;
-
-            // Scene 02 — Expanding Architectural Frame / 3D Tunnel
-            tl.addLabel('scene-02', base02)
-              .call(() => setActiveScene('02'), undefined, 'scene-02')
-              .to('[data-scene="02"]', { autoAlpha: 1, duration: 0.22 }, 'scene-02')
-              .to(
-                '[data-tunnel-crosshair], [data-tunnel-caption]',
-                { autoAlpha: 1, duration: 0.3 },
-                'scene-02+=0.1',
-              );
-
-            for (let i = 0; i < frameCount; i += 1) {
-              const delay = 0.08 + i * 0.1;
-              tl.to(
-                `[data-tunnel-frame="${i}"]`,
-                {
-                  z: 480 + i * 95,
-                  scale: 1.55 + i * 0.18,
-                  duration: 1.55,
-                  ease: 'power2.in',
-                },
-                `scene-02+=${delay}`,
-              ).to(
-                `[data-tunnel-frame="${i}"]`,
-                { autoAlpha: 0, duration: 0.35, ease: 'power1.in' },
-                `scene-02+=${delay + 1.15}`,
-              );
-            }
-
-            tl.to('[data-scene="02"]', { autoAlpha: 0, duration: 0.26 }, 'scene-02+=2.0');
-
-            // Scene 03 — Cinematic Montage
-            tl.addLabel('scene-03', base03)
-              .call(() => setActiveScene('03'), undefined, 'scene-03')
-              .to('[data-scene="03"]', { autoAlpha: 1, duration: 0.2 }, 'scene-03');
-
-            const plateWindow = 0.72;
-            MONTAGE_PLATES.forEach((_, index) => {
-              const start = base03 + 0.08 + index * plateWindow;
-              tl.to(`[data-montage-plate="${index}"]`, { autoAlpha: 1, duration: 0.2 }, start)
-                .to(
-                  `[data-montage-visual="${index}"]`,
-                  { scale: 1, duration: 0.68, ease: 'power1.out' },
-                  start,
-                )
-                .to(
-                  `[data-montage-caption="${index}"]`,
-                  { autoAlpha: 1, x: 0, duration: 0.24, ease: 'power2.out' },
-                  start + 0.06,
-                );
-
-              if (index < MONTAGE_PLATES.length - 1) {
-                tl.to(
-                  `[data-montage-plate="${index}"]`,
-                  { autoAlpha: 0, duration: 0.18 },
-                  start + plateWindow - 0.08,
-                );
-              }
-            });
+            const heroStart = includeScene01Dwell ? OPENING_TIMING.scene04Start : 0.12;
 
             tl.to(
               '[data-intro-overlay]',
-              { autoAlpha: 0, pointerEvents: 'none', duration: 0.36, ease: 'power2.inOut' },
-              base04 - 0.36,
-            );
-
-            // Scene 04 — Hero
-            tl.addLabel('scene-04', base04)
-              .call(() => setActiveScene('04'), undefined, 'scene-04')
+              { autoAlpha: 0, pointerEvents: 'none', duration: 0.42, ease: 'power2.inOut' },
+              heroStart,
+            )
+              .addLabel('scene-04', heroStart)
+              .call(() => {
+                activeSceneRef.current = '04';
+                setActiveScene('04');
+              }, undefined, 'scene-04')
               .to(
                 '[data-hero-topbar]',
                 { autoAlpha: 1, duration: 0.4, ease: 'power2.out' },
@@ -300,12 +336,12 @@ export function OpeningExperience() {
           };
 
           if (requestedScene) {
-            const showcaseTl = buildOpeningSequence(true);
+            const showcaseTl = buildLoadingToHero(true);
             timelineRef.current = showcaseTl;
             showcaseTl.seek(OPENING_TIMING.showcaseSeek[requestedScene]).pause();
+            activeSceneRef.current = requestedScene;
             setActiveScene(requestedScene);
           } else {
-            // Live asset-aware gating: reveal Scene 01 progress cluster and wait for loader completion
             gsap.to('[data-loading-cluster]', {
               autoAlpha: 1,
               duration: 0.28,
@@ -313,31 +349,20 @@ export function OpeningExperience() {
             });
 
             const startPostLoad = () => {
-              if (skippedRef.current) {
-                return;
-              }
-              const seqTl = buildOpeningSequence(false);
+              const seqTl = buildLoadingToHero(false);
               timelineRef.current = seqTl;
             };
             postLoadFnRef.current = contextSafe ? contextSafe(startPostLoad) : startPostLoad;
           }
 
-          const handleSkipSafe = () => {
-            skippedRef.current = true;
-            timelineRef.current?.kill();
-            heroRevealImmediate();
-          };
-          skipFnRef.current = contextSafe ? contextSafe(handleSkipSafe) : handleSkipSafe;
-
           return () => {
             timelineRef.current = null;
             postLoadFnRef.current = null;
-            skipFnRef.current = null;
           };
         },
       );
 
-      // Desktop Cinematic Chapter Reveal (Hero -> Chapter 01 dark wipe from right to left)
+      // Restored Desktop Cinematic Chapter Reveal (Hero -> Chapter 01 dark wipe from right to left)
       mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
         const stage = heroThresholdRef.current;
         const revealOverlay = chapterRevealRef.current;
@@ -356,10 +381,38 @@ export function OpeningExperience() {
             start: 'top top',
             end: () => `+=${Math.round(window.innerHeight * 1.45)}`,
             pin: true,
-            scrub: 1.15,
+            scrub: 0.85,
             anticipatePin: 1,
             invalidateOnRefresh: true,
             refreshPriority: 2,
+            onUpdate: (self) => {
+              if (activeSceneRef.current !== '04' && initialTargetChapter === 'hero') {
+                if (window.scrollY > 0) {
+                  window.scrollTo(0, 0);
+                }
+                self.animation?.progress(0);
+                gsap.set(revealOverlay, { xPercent: 100 });
+                return;
+              }
+
+              if (isProgrammaticScrollRef.current) {
+                return;
+              }
+
+              if (self.progress >= 0.25 && highestUnlockedRef.current === 'hero') {
+                completeChapterRef.current('hero');
+              }
+
+              if (self.isActive && self.progress >= 0.94) {
+                setActiveChapterRef.current('ch01');
+              } else if (
+                self.isActive &&
+                self.progress < 0.5 &&
+                currentChapterRef.current === 'ch01'
+              ) {
+                setActiveChapterRef.current('hero', { pushHistory: false });
+              }
+            },
           },
         });
 
@@ -376,7 +429,51 @@ export function OpeningExperience() {
             0.66,
           );
 
+        if (initialTargetChapter === 'hero' && window.scrollY < 4) {
+          revealTl.progress(0);
+          gsap.set(revealOverlay, { xPercent: 100 });
+        }
+
         ScrollTrigger.refresh();
+
+        return () => {
+          revealTl.scrollTrigger?.kill();
+          revealTl.kill();
+        };
+      });
+
+      // Mobile unpinned Hero -> Chapter 01 sequential progression tracker
+      mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
+        const stage = heroThresholdRef.current;
+        if (!stage) {
+          return;
+        }
+        const mobileSt = ScrollTrigger.create({
+          id: 'hero-mobile-progression',
+          trigger: stage,
+          start: 'top top',
+          end: 'bottom top',
+          onUpdate: (self) => {
+            if (activeSceneRef.current !== '04' || isProgrammaticScrollRef.current) {
+              return;
+            }
+            if (self.progress >= 0.25 && highestUnlockedRef.current === 'hero') {
+              completeChapterRef.current('hero');
+            }
+            if (self.isActive && self.progress >= 0.85) {
+              setActiveChapterRef.current('ch01');
+            } else if (
+              self.isActive &&
+              self.progress < 0.25 &&
+              currentChapterRef.current === 'ch01'
+            ) {
+              setActiveChapterRef.current('hero', { pushHistory: false });
+            }
+          },
+        });
+        return () => {
+          mobileSt.kill();
+        };
       });
 
       return () => {
@@ -386,14 +483,44 @@ export function OpeningExperience() {
     { scope: containerRef },
   );
 
-  // Trigger Scene 01 exit -> Scene 02 once critical opening assets reach 100%
+  // Reduced-motion unpinned Hero -> Chapter 01 progression listener
+  useEffect(() => {
+    if (!isReducedMotion) {
+      return;
+    }
+
+    const onScroll = () => {
+      if (isProgrammaticScrollRef.current || activeSceneRef.current !== '04') {
+        return;
+      }
+      const thresholdY = Math.min(220, Math.round(window.innerHeight * 0.25));
+      if (window.scrollY >= thresholdY && highestUnlockedRef.current === 'hero') {
+        completeChapterRef.current('hero');
+      }
+      if (
+        window.scrollY >= window.innerHeight * 0.85 &&
+        currentChapterRef.current === 'hero'
+      ) {
+        setActiveChapterRef.current('ch01');
+      } else if (window.scrollY < 40 && currentChapterRef.current === 'ch01') {
+        setActiveChapterRef.current('hero', { pushHistory: false });
+      }
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+    };
+  }, [currentChapterRef, highestUnlockedRef, isProgrammaticScrollRef, isReducedMotion]);
+
+  // Transition directly from Loading -> Hero once critical opening assets settle
   useEffect(() => {
     if (
+      bypassLoader ||
       requestedScene ||
       isReducedMotion ||
       !loader.isComplete ||
-      postLoadStartedRef.current ||
-      skippedRef.current
+      postLoadStartedRef.current
     ) {
       return;
     }
@@ -402,7 +529,7 @@ export function OpeningExperience() {
     const waitMs = Math.max(100, 440 - elapsed);
 
     const timer = window.setTimeout(() => {
-      if (!postLoadStartedRef.current && !skippedRef.current) {
+      if (!postLoadStartedRef.current) {
         postLoadStartedRef.current = true;
         postLoadFnRef.current?.();
       }
@@ -411,33 +538,12 @@ export function OpeningExperience() {
     return () => {
       window.clearTimeout(timer);
     };
-  }, [isReducedMotion, loader.isComplete, requestedScene]);
+  }, [bypassLoader, isReducedMotion, loader.isComplete, requestedScene]);
 
-  const handleSkipIntro = useCallback(() => {
-    skippedRef.current = true;
-    if (skipFnRef.current) {
-      skipFnRef.current();
-    } else {
-      setActiveScene('04');
-    }
-  }, []);
-
-  useEffect(() => {
-    if (activeScene === '04') {
-      return;
-    }
-
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        handleSkipIntro();
-      }
-    };
-
-    window.addEventListener('keydown', onKeyDown);
-    return () => {
-      window.removeEventListener('keydown', onKeyDown);
-    };
-  }, [activeScene, handleSkipIntro]);
+  const ch01Unlocked = isChapterUnlocked('ch01', highestUnlockedChapter);
+  const ch02Unlocked = isChapterUnlocked('ch02', highestUnlockedChapter);
+  const ch03Unlocked = isChapterUnlocked('ch03', highestUnlockedChapter);
+  const ch04Unlocked = isChapterUnlocked('ch04', highestUnlockedChapter);
 
   return (
     <div
@@ -445,6 +551,9 @@ export function OpeningExperience() {
       className={styles.root}
       data-active-scene={activeScene}
       data-reduced-motion={isReducedMotion ? 'true' : 'false'}
+      data-current-chapter={currentChapter}
+      data-highest-unlocked={highestUnlockedChapter}
+      data-completed-chapters={completedChapters.join(',')}
     >
       <ScrollProgressLine isVisible={activeScene === '04'} />
 
@@ -454,19 +563,6 @@ export function OpeningExperience() {
           failedCount={loader.failedCount}
           isComplete={loader.isComplete}
         />
-        <SceneTunnel />
-        <SceneMontage />
-
-        {activeScene !== '04' ? (
-          <button
-            type="button"
-            className={styles.skipButton}
-            onClick={handleSkipIntro}
-            aria-label="Skip opening sequence"
-          >
-            Skip Intro
-          </button>
-        ) : null}
       </div>
 
       <main className={styles.documentFlow}>
@@ -498,7 +594,33 @@ export function OpeningExperience() {
           </aside>
         </div>
 
-        <ChapterOneEvolutionMontage reducedMotion={isReducedMotion} />
+        {ch01Unlocked ? (
+          <ChapterOneEvolutionMontage
+            reducedMotion={isReducedMotion}
+            onChapterEnter={() => setActiveChapter('ch01')}
+            onChapterComplete={() => completeChapter('ch01')}
+          />
+        ) : null}
+
+        {ch02Unlocked ? (
+          <ChapterTwoMindsBehind
+            reducedMotion={isReducedMotion}
+            onChapterEnter={() => setActiveChapter('ch02')}
+            onChapterComplete={() => completeChapter('ch02')}
+          />
+        ) : null}
+
+        {ch03Unlocked ? (
+          <ChapterThreeDualCircular
+            reducedMotion={isReducedMotion}
+            initialNextChapterUnlocked={ch04Unlocked}
+            onNextChapterUnlock={() => completeChapter('ch03')}
+            onNavigateNextChapter={() =>
+              navigateToChapter('ch04', isReducedMotion ? 'auto' : 'smooth')
+            }
+            onChapterEnter={() => setActiveChapter('ch03')}
+          />
+        ) : null}
       </main>
     </div>
   );

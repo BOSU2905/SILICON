@@ -1,0 +1,228 @@
+.chapterRoot {
+  position: relative;
+  width: 100%;
+  background-color: var(--bg-void);
+  border-top: 1px solid var(--border-hairline);
+}
+
+.thresholdStage {
+  position: relative;
+  width: 100%;
+  height: 58dvh;
+  min-height: 22rem;
+  background-color: var(--bg-void);
+  overflow: clip;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+/* Pure editorial full-viewport opposing circular dual stage */
+.desktopStage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  min-height: 680px;
+  background-color: var(--bg-void);
+  overflow: clip;
+  overflow-anchor: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.centerDivider {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  background: var(--border-hairline);
+  z-index: 6;
+  pointer-events: none;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Contextual Next Chapter progression control (revealed at >= 80% on either timeline) */
+.nextChapterDesktopSlot {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(1.1rem, 2.8vh, 2.1rem);
+  transform: translateX(-50%);
+  z-index: 14;
+  pointer-events: auto;
+  animation: nextChapterReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.nextChapterAdaptiveSlot {
+  display: flex;
+  justify-content: center;
+  padding-top: 0.75rem;
+  animation: nextChapterReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes nextChapterReveal {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 10px);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+}
+
+.nextChapterAdaptiveSlot {
+  animation-name: nextChapterRevealAdaptive;
+}
+
+@keyframes nextChapterRevealAdaptive {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.nextChapterButton {
+  appearance: none;
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.25rem;
+  min-height: 44px;
+  padding: 0.65rem 1.5rem;
+  background: rgba(9, 9, 11, 0.92);
+  border: 1px solid var(--border-strong);
+  color: var(--ink-primary);
+  cursor: pointer;
+  backdrop-filter: blur(6px);
+  transition:
+    border-color 0.28s ease,
+    background-color 0.28s ease,
+    transform 0.28s ease;
+}
+
+.nextChapterButton:hover {
+  background: rgba(26, 28, 33, 0.96);
+  border-color: var(--ink-primary);
+  transform: translateY(-2px);
+}
+
+.nextChapterButton:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 3px;
+}
+
+.nextChapterAvailability {
+  font-family: var(--font-tech);
+  font-size: 0.64rem;
+  letter-spacing: 0.24em;
+  color: var(--ink-meta);
+  text-transform: uppercase;
+}
+
+.nextChapterAction {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-tech);
+  font-size: 0.84rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--ink-primary);
+  text-transform: uppercase;
+}
+
+.nextChapterArrow {
+  transition: transform 0.25s ease;
+}
+
+.nextChapterButton:hover .nextChapterArrow {
+  transform: translateX(3px);
+}
+
+/* Adaptive Unpinned Stack for Tablet (< 1024px), Mobile & Reduced Motion */
+.adaptiveStage {
+  display: none;
+  padding: clamp(2.25rem, 5vh, 3.5rem) clamp(1rem, 4vw, 2.5rem);
+  flex-direction: column;
+  gap: 1.5rem;
+  background: var(--bg-void);
+}
+
+.adaptiveGrid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+.chapterFourThreshold {
+  min-height: 100dvh;
+  padding: clamp(3rem, 8vh, 6rem) clamp(1.25rem, 4vw, 4rem);
+  border-top: 1px solid var(--border-hairline);
+  background: var(--bg-void);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.85rem;
+  text-align: center;
+}
+
+.chapterFourKicker {
+  margin: 0;
+  font-family: var(--font-tech);
+  font-size: 0.75rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--ink-meta);
+}
+
+.chapterFourTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.85rem, 1.2rem + 2.8vw, 3.6rem);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+}
+
+@media (max-width: 1023px) {
+  .thresholdStage,
+  .desktopStage {
+    display: none;
+  }
+
+  .adaptiveStage {
+    display: flex;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .thresholdStage,
+  .desktopStage {
+    display: none;
+  }
+
+  .adaptiveStage {
+    display: flex;
+  }
+
+  .nextChapterDesktopSlot,
+  .nextChapterAdaptiveSlot {
+    animation: none;
+  }
+}

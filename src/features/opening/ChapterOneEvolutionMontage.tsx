@@ -8,6 +8,8 @@ import styles from './ChapterOneEvolutionMontage.module.css';
 
 interface ChapterOneEvolutionMontageProps {
   readonly reducedMotion: boolean;
+  readonly onChapterEnter?: () => void;
+  readonly onChapterComplete?: () => void;
 }
 
 function renderEraBackdropSvg(actId: 'act-01' | 'act-02' | 'act-03') {
@@ -214,6 +216,8 @@ function renderDomainBeatSvg(domainId: GpuApplicationDomainId) {
 
 export function ChapterOneEvolutionMontage({
   reducedMotion,
+  onChapterEnter,
+  onChapterComplete,
 }: ChapterOneEvolutionMontageProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const sectionRef = useRef<HTMLElement>(null);
@@ -226,6 +230,11 @@ export function ChapterOneEvolutionMontage({
 
   const [activeAct, setActiveAct] = useState<EvolutionActId>('act-01');
   const [shouldLoadVideos, setShouldLoadVideos] = useState(false);
+  const completedCh01Ref = useRef<boolean>(false);
+  const onChapterEnterRef = useRef(onChapterEnter);
+  const onChapterCompleteRef = useRef(onChapterComplete);
+  onChapterEnterRef.current = onChapterEnter;
+  onChapterCompleteRef.current = onChapterComplete;
 
   // Strict zero-preload boundary: defer Chapter 01 media while Hero is at scrollY=0 (before pin spacers mount)
   useEffect(() => {
@@ -254,6 +263,54 @@ export function ChapterOneEvolutionMontage({
       window.removeEventListener('scroll', checkProximity);
     };
   }, [shouldLoadVideos]);
+
+  // Mobile / reduced-motion progression observer for unpinned Chapter 01
+  useEffect(() => {
+    const section = sectionRef.current;
+    if (!section || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+
+    const act04El = section.querySelector<HTMLElement>('[data-evolution-act="act-04"]');
+
+    const entryObserver = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          const r = entry.boundingClientRect;
+          if (
+            entry.isIntersecting &&
+            r.top < window.innerHeight * 0.65 &&
+            r.bottom > 120
+          ) {
+            onChapterEnterRef.current?.();
+          }
+        }
+      },
+      { threshold: 0.15 },
+    );
+    entryObserver.observe(section);
+
+    let completeObserver: IntersectionObserver | null = null;
+    if (act04El) {
+      completeObserver = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) {
+            if (entry.isIntersecting && !completedCh01Ref.current) {
+              completedCh01Ref.current = true;
+              onChapterCompleteRef.current?.();
+            }
+          }
+        },
+        { threshold: 0.15 },
+      );
+      completeObserver.observe(act04El);
+    }
+
+    return () => {
+      entryObserver.disconnect();
+      completeObserver?.disconnect();
+    };
+  }, []);
 
   useGSAP(
     () => {
@@ -310,6 +367,16 @@ export function ChapterOneEvolutionMontage({
               anticipatePin: 1,
               invalidateOnRefresh: true,
               refreshPriority: 1,
+              onEnter: (self) => {
+                if (self.isActive) {
+                  onChapterEnterRef.current?.();
+                }
+              },
+              onEnterBack: (self) => {
+                if (self.isActive) {
+                  onChapterEnterRef.current?.();
+                }
+              },
               onUpdate: (self) => {
                 const p = self.progress;
                 if (p < 0.21) {
@@ -320,6 +387,10 @@ export function ChapterOneEvolutionMontage({
                   setActiveAct('act-03');
                 } else {
                   setActiveAct('act-04');
+                }
+                if (p >= 0.85 && !completedCh01Ref.current) {
+                  completedCh01Ref.current = true;
+                  onChapterCompleteRef.current?.();
                 }
               },
             },

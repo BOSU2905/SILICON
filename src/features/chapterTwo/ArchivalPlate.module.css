@@ -1,0 +1,131 @@
+.figure {
+  position: relative;
+  margin: 0;
+  background-color: var(--bg-void);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+}
+
+.accentNvidia {
+  border-top: 2px solid rgba(118, 185, 0, 0.55);
+}
+
+.accentAti {
+  border-top: 2px solid rgba(237, 28, 36, 0.55);
+}
+
+.mediaFrame {
+  position: relative;
+  width: 100%;
+  overflow: hidden;
+  background-color: var(--bg-charcoal);
+}
+
+.mediaInner {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+}
+
+.image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  filter: contrast(1.04) brightness(0.86);
+}
+
+.secondary .image {
+  filter: contrast(1.06) brightness(0.84) saturate(0.86);
+}
+
+.darkroomScrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse at center,
+      rgba(9, 9, 11, 0.04) 48%,
+      rgba(9, 9, 11, 0.56) 100%
+    ),
+    linear-gradient(
+      to top,
+      rgba(9, 9, 11, 0.68) 0%,
+      rgba(9, 9, 11, 0.14) 38%,
+      rgba(9, 9, 11, 0.24) 100%
+    );
+}
+
+.fallbackBox {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.6rem;
+  padding: 1.5rem;
+  background-color: var(--bg-charcoal);
+}
+
+.fallbackCode {
+  font-family: var(--font-tech);
+  font-size: 0.6875rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-meta);
+}
+
+.fallbackTitle {
+  font-family: var(--font-body);
+  font-size: 0.9375rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+}
+
+.captionBlock {
+  padding: 0.9rem 1.05rem 1rem;
+  background-color: var(--bg-void);
+  border-top: 1px solid var(--border-hairline);
+}
+
+.metaRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.45rem;
+}
+
+.roleTag {
+  font-family: var(--font-tech);
+  font-size: 0.6875rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-meta);
+}
+
+.licenseTag {
+  font-family: var(--font-tech);
+  font-size: 0.6875rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.captionText {
+  font-family: var(--font-body);
+  font-size: 0.875rem;
+  line-height: 1.48;
+  color: var(--ink-primary);
+  margin-bottom: 0.4rem;
+}
+
+.creditLine {
+  font-family: var(--font-tech);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-meta);
+}
