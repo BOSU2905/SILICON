@@ -11,6 +11,7 @@ interface MilestoneSpreadProps {
     trigger?: HTMLButtonElement | null,
   ) => void;
   readonly onExploreAlternate: () => void;
+  readonly onContinueChapterThree?: () => void;
 }
 
 function MilestoneEnvironment({
@@ -40,6 +41,7 @@ function EditorialColumn({
   lineage,
   onOpenEndDossier,
   onExploreAlternate,
+  onContinueChapterThree,
 }: MilestoneSpreadProps) {
   const alternateLabel = lineage === 'nvidia' ? 'ATI → AMD RADEON' : 'NVIDIA';
 
@@ -85,6 +87,19 @@ function EditorialColumn({
               →
             </span>
           </button>
+          {onContinueChapterThree ? (
+            <button
+              type="button"
+              className={styles.continueEndBtn}
+              onClick={onContinueChapterThree}
+              data-ch02-continue-ch03
+            >
+              <span>CONTINUE TO CHAPTER 03</span>
+              <span className={styles.btnArrow} aria-hidden="true">
+                →
+              </span>
+            </button>
+          ) : null}
         </div>
       ) : null}
     </div>

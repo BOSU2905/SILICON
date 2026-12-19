@@ -128,11 +128,6 @@ export function AdaptiveLaneCard({
             </span>
           </div>
         )}
-        {active.imageCredit && (
-          <figcaption className={styles.creditCaption}>
-            {active.imageCredit}
-          </figcaption>
-        )}
       </figure>
 
       <h3 className={styles.productTitle}>{active.productName}</h3>

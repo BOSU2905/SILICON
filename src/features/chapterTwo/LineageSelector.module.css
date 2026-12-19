@@ -53,36 +53,6 @@
   color: var(--ink-primary);
 }
 
-.changePathBtn {
-  appearance: none;
-  background: transparent;
-  border: 1px solid var(--border-hairline);
-  color: var(--ink-secondary);
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  min-height: 2.375rem;
-  padding: 0.35rem 0.85rem;
-  cursor: pointer;
-  white-space: nowrap;
-  transition:
-    color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    background-color 0.2s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.14s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.changePathBtn:hover {
-  color: var(--ink-primary);
-  border-color: var(--ink-primary);
-  background-color: var(--surface-elevated);
-}
-
-.changePathBtn:active {
-  transform: translateY(1px);
-}
-
 @media (max-width: 767px) {
   .contextualBar {
     padding: 0.55rem 1rem;

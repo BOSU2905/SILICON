@@ -7,11 +7,211 @@
   padding: clamp(2rem, 6vw, 6rem);
   background-color: var(--bg-void);
   border-left: 1px solid var(--border-hairline);
+  overflow: hidden;
   pointer-events: none;
   will-change: transform;
 }
 
+.chapterReveal[data-transition-blocking='true'] {
+  pointer-events: auto;
+  touch-action: pan-y;
+}
+
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: 0.94;
+}
+
+.chapterReveal[data-atmosphere-active='false'] .atmosphere * {
+  animation-play-state: paused !important;
+}
+
+.atmosphereSvg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* Chapter 01 — Restrained monochrome drifting particle field */
+.ch01DotDrift,
+.ch01DotSlow {
+  fill: rgba(234, 234, 234, 0.44);
+  animation: siliconDrift 13s ease-in-out infinite alternate;
+}
+
+.ch01DotSlow {
+  fill: rgba(184, 189, 198, 0.36);
+  animation-duration: 18s;
+  animation-delay: -5s;
+}
+
+@keyframes siliconDrift {
+  0% {
+    transform: translate3d(-22px, 14px, 0);
+    opacity: 0.38;
+  }
+  100% {
+    transform: translate3d(26px, -18px, 0);
+    opacity: 0.95;
+  }
+}
+
+/* Chapter 02 — Restrained gathering particles forming central field */
+.ch02FieldRing,
+.ch02FieldRingOuter {
+  fill: none;
+  stroke: rgba(234, 234, 234, 0.12);
+  stroke-width: 1;
+}
+
+.ch02FieldRingOuter {
+  stroke: rgba(184, 189, 198, 0.08);
+}
+
+.ch02GatherA,
+.ch02GatherB {
+  fill: rgba(234, 234, 234, 0.44);
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: siliconGatherA 12s ease-in-out infinite alternate;
+}
+
+.ch02GatherB {
+  fill: rgba(184, 189, 198, 0.38);
+  animation-name: siliconGatherB;
+  animation-duration: 16s;
+}
+
+@keyframes siliconGatherA {
+  0% {
+    transform: translate3d(-32px, -18px, 0);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(18px, 14px, 0);
+    opacity: 0.92;
+  }
+}
+
+@keyframes siliconGatherB {
+  0% {
+    transform: translate3d(32px, 18px, 0);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(-18px, -14px, 0);
+    opacity: 0.9;
+  }
+}
+
+/* Chapter 03 — Calm horizontal light lines moving left-to-right */
+.ch03LineField {
+  position: absolute;
+  inset: 0;
+}
+
+.ch03SweepLine {
+  position: absolute;
+  left: -30%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(234, 234, 234, 0) 0%,
+    rgba(234, 234, 234, 0.34) 50%,
+    rgba(234, 234, 234, 0) 100%
+  );
+  will-change: transform, opacity;
+  animation: siliconSweepRight 13s linear infinite;
+}
+
+@keyframes siliconSweepRight {
+  0% {
+    transform: translate3d(0%, 0, 0);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.95;
+  }
+  82% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translate3d(260%, 0, 0);
+    opacity: 0;
+  }
+}
+
+/* Chapter 04 — Semiconductor circuit traces with perceptible pulse */
+.ch04TraceBase {
+  fill: none;
+  stroke: rgba(234, 234, 234, 0.16);
+  stroke-width: 1.1;
+}
+
+.ch04TracePulse {
+  fill: none;
+  stroke: rgba(234, 234, 234, 0.48);
+  stroke-width: 1.6;
+  stroke-dasharray: 64 544;
+  animation: siliconCircuitPulse 8.5s linear infinite;
+}
+
+.ch04TerminalPad {
+  fill: rgba(234, 234, 234, 0.3);
+}
+
+@keyframes siliconCircuitPulse {
+  from {
+    stroke-dashoffset: 608;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Chapter 05 — Abstract neural-network light structure */
+.ch05NeuralEdge {
+  stroke: rgba(234, 234, 234, 0.18);
+  stroke-width: 1.1;
+}
+
+.ch05NeuralFlow {
+  stroke: rgba(234, 234, 234, 0.38);
+  stroke-width: 1.3;
+  stroke-dasharray: 22 180;
+  animation: siliconNeuralFlow 9s linear infinite;
+}
+
+.ch05NeuralNode {
+  fill: rgba(234, 234, 234, 0.5);
+  animation: siliconNodePulse 7s ease-in-out infinite alternate;
+}
+
+@keyframes siliconNeuralFlow {
+  from {
+    stroke-dashoffset: 202;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes siliconNodePulse {
+  0% {
+    opacity: 0.42;
+  }
+  100% {
+    opacity: 0.96;
+  }
+}
+
 .chapterRevealInner {
+  position: relative;
+  z-index: 2;
   text-align: center;
   max-width: min(88vw, 68rem);
   will-change: transform, opacity;
@@ -56,5 +256,14 @@
     min-height: 52dvh;
     border-left: none;
     border-top: 1px solid var(--border-hairline);
+  }
+
+  .atmosphere {
+    opacity: 0.62;
+  }
+
+  .atmosphere * {
+    animation: none !important;
+    transition: none !important;
   }
 }

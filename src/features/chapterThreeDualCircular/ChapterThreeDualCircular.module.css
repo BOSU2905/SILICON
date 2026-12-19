@@ -5,22 +5,13 @@
   border-top: 1px solid var(--border-hairline);
 }
 
-.thresholdStage {
-  position: relative;
-  width: 100%;
-  height: 100dvh;
-  min-height: 100dvh;
-  background-color: var(--bg-void);
-  overflow: clip;
-  isolation: isolate;
-}
-
 /* Pure editorial full-viewport opposing circular dual stage */
 .desktopStage {
   position: relative;
   width: 100%;
   height: 100dvh;
   min-height: 680px;
+  outline: none;
   background-color: var(--bg-void);
   overflow: clip;
   overflow-anchor: none;
@@ -51,60 +42,43 @@
   border: 0;
 }
 
-/* Contextual Next Chapter progression control (revealed at >= 80% on either timeline) */
-.nextChapterDesktopSlot {
+/* Explicit manual bottom chapter navigation (always available without forcing timeline completion) */
+.chapterNavDesktopSlot {
   position: absolute;
   left: 50%;
-  bottom: clamp(1.1rem, 2.8vh, 2.1rem);
+  bottom: clamp(0.85rem, 2vh, 1.5rem);
   transform: translateX(-50%);
   z-index: 14;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
   pointer-events: auto;
-  animation: nextChapterReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-.nextChapterAdaptiveSlot {
+.chapterNavAdaptiveSlot {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  align-items: center;
+  gap: 0.75rem;
   padding-top: 0.75rem;
-  animation: nextChapterReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes nextChapterReveal {
-  from {
-    opacity: 0;
-    transform: translate(-50%, 10px);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, 0);
-  }
-}
-
-.nextChapterAdaptiveSlot {
-  animation-name: nextChapterRevealAdaptive;
-}
-
-@keyframes nextChapterRevealAdaptive {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-.nextChapterButton {
+.chapterNavButton {
   appearance: none;
   display: inline-flex;
-  flex-direction: column;
   align-items: center;
-  gap: 0.25rem;
+  justify-content: center;
+  gap: 0.5rem;
   min-height: 44px;
-  padding: 0.65rem 1.5rem;
-  background: rgba(9, 9, 11, 0.92);
+  padding: 0.65rem 1.25rem;
+  background: rgba(9, 9, 11, 0.9);
   border: 1px solid var(--border-strong);
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
   color: var(--ink-primary);
   cursor: pointer;
   backdrop-filter: blur(6px);
@@ -114,42 +88,26 @@
     transform 0.28s ease;
 }
 
-.nextChapterButton:hover {
+.chapterNavButton:hover {
   background: rgba(26, 28, 33, 0.96);
   border-color: var(--ink-primary);
-  transform: translateY(-2px);
+  transform: translateY(-1px);
 }
 
-.nextChapterButton:focus-visible {
+.chapterNavButton:focus-visible {
   outline: 2px solid var(--ink-primary);
   outline-offset: 3px;
 }
 
-.nextChapterAvailability {
-  font-family: var(--font-tech);
-  font-size: 0.64rem;
-  letter-spacing: 0.24em;
-  color: var(--ink-meta);
-  text-transform: uppercase;
-}
-
-.nextChapterAction {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.55rem;
-  font-family: var(--font-tech);
-  font-size: 0.84rem;
-  font-weight: 500;
-  letter-spacing: 0.2em;
-  color: var(--ink-primary);
-  text-transform: uppercase;
-}
-
-.nextChapterArrow {
+.chapterNavArrow {
   transition: transform 0.25s ease;
 }
 
-.nextChapterButton:hover .nextChapterArrow {
+.chapterNavButton[data-ch03-prev-chapter]:hover .chapterNavArrow {
+  transform: translateX(-3px);
+}
+
+.chapterNavButton[data-ch03-next-chapter]:hover .chapterNavArrow {
   transform: translateX(3px);
 }
 
@@ -210,21 +168,7 @@
   }
 }
 
-@media (max-width: 767px) {
-  .thresholdStage {
-    height: auto;
-    min-height: 52dvh;
-    overflow: visible;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .thresholdStage {
-    height: auto;
-    min-height: 52dvh;
-    overflow: visible;
-  }
-
   .desktopStage {
     display: none;
   }
@@ -233,8 +177,8 @@
     display: flex;
   }
 
-  .nextChapterDesktopSlot,
-  .nextChapterAdaptiveSlot {
-    animation: none;
+  .chapterNavButton,
+  .chapterNavArrow {
+    transition: none;
   }
 }

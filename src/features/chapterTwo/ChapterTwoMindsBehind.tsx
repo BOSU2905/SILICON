@@ -11,46 +11,123 @@ import styles from './ChapterTwoMindsBehind.module.css';
 
 interface ChapterTwoMindsBehindProps {
   readonly reducedMotion: boolean;
+  readonly initialCh03Unlocked?: boolean;
+  readonly isTransitioningOut?: boolean;
   readonly onChapterEnter?: () => void;
   readonly onChapterComplete?: () => void;
+  readonly onNavigateNextChapter?: () => void;
 }
 
-type SwitchPhase = 'idle' | 'departing' | 'intersection' | 'entering';
+type SwitchPhase = 'idle' | 'departing' | 'entering';
 
 export function ChapterTwoMindsBehind({
   reducedMotion,
+  initialCh03Unlocked = false,
+  isTransitioningOut = false,
   onChapterEnter,
   onChapterComplete,
+  onNavigateNextChapter,
 }: ChapterTwoMindsBehindProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const stageContentRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
+  const progressFillRef = useRef<HTMLDivElement>(null);
   const convergenceCurtainRef = useRef<HTMLDivElement>(null);
   const convergenceAxisRef = useRef<HTMLDivElement>(null);
-  const intersectionOverlayRef = useRef<HTMLDivElement>(null);
   const convergenceTlRef = useRef<gsap.core.Timeline | null>(null);
   const ch02PinTriggerRef = useRef<ScrollTrigger | null>(null);
   const lastInvokerRef = useRef<HTMLButtonElement | null>(null);
   const pathInvokerRef = useRef<HTMLElement | null>(null);
-  const pendingScrollToStartRef = useRef<ScrollBehavior | null>(null);
+  const pendingScrollBehaviorRef = useRef<ScrollBehavior | null>(null);
+  const pendingScrollProgressRef = useRef<number>(0);
   const pendingRevealAfterSwitchRef = useRef<boolean>(false);
-  const completedCh02Ref = useRef<boolean>(false);
+  const refreshRafRef = useRef<number | null>(null);
+
+  const companyProgressRef = useRef<Record<LineageId, number>>({
+    nvidia: 0,
+    ati: 0,
+  });
+  const activeStationIndexRef = useRef<number>(0);
+  const isTransitioningOutRef = useRef<boolean>(isTransitioningOut);
+  isTransitioningOutRef.current = isTransitioningOut;
+
   const onChapterEnterRef = useRef(onChapterEnter);
   const onChapterCompleteRef = useRef(onChapterComplete);
+  const onNavigateNextChapterRef = useRef(onNavigateNextChapter);
   onChapterEnterRef.current = onChapterEnter;
   onChapterCompleteRef.current = onChapterComplete;
+  onNavigateNextChapterRef.current = onNavigateNextChapter;
 
   const [selectedLineage, setSelectedLineage] = useState<LineageId | null>(null);
   const [activeStationIndex, setActiveStationIndex] = useState(0);
-  const [chronologyProgress, setChronologyProgress] = useState(0);
+  const [completedLineages, setCompletedLineages] = useState<Record<LineageId, boolean>>({
+    nvidia: false,
+    ati: false,
+  });
+  const completedLineagesRef = useRef<Record<LineageId, boolean>>(completedLineages);
+  completedLineagesRef.current = completedLineages;
+
   const [isPinnedDesktop, setIsPinnedDesktop] = useState(false);
   const [dossierTarget, setDossierTarget] = useState<DossierContextTarget | null>(null);
   const [switchPhase, setSwitchPhase] = useState<SwitchPhase>('idle');
 
   const hasSelectedPath = selectedLineage !== null;
   const activeLineage: LineageId = selectedLineage ?? 'nvidia';
+  const activeLineageRef = useRef<LineageId>(activeLineage);
+  activeLineageRef.current = activeLineage;
   const activeDataset = LINEAGE_DATASETS[activeLineage];
+  void initialCh03Unlocked;
+
+  const scheduleCoalescedRefresh = useCallback(() => {
+    if (refreshRafRef.current !== null) {
+      window.cancelAnimationFrame(refreshRafRef.current);
+    }
+    refreshRafRef.current = window.requestAnimationFrame(() => {
+      refreshRafRef.current = null;
+      ScrollTrigger.refresh();
+    });
+  }, []);
+
+  const syncProgressBarDom = useCallback((ratio: number) => {
+    const fill = progressFillRef.current;
+    if (!fill) {
+      return;
+    }
+    const clamped = Math.max(0, Math.min(1, ratio));
+    fill.style.transform = `scaleX(${clamped.toFixed(4)})`;
+  }, []);
+
+  const markLineageCompleted = useCallback((lineage: LineageId) => {
+    if (completedLineagesRef.current[lineage]) {
+      return;
+    }
+    setCompletedLineages((prev) => {
+      if (prev[lineage]) {
+        return prev;
+      }
+      return { ...prev, [lineage]: true };
+    });
+  }, []);
+
+  const updateActiveStation = useCallback((nextIndex: number) => {
+    if (activeStationIndexRef.current !== nextIndex) {
+      activeStationIndexRef.current = nextIndex;
+      setActiveStationIndex(nextIndex);
+    }
+  }, []);
+
+  // Isolate Chapter 02 completely and close any open dossier while Ch02->Ch03 transition is active
+  useEffect(() => {
+    if (!isTransitioningOut) {
+      return;
+    }
+    setDossierTarget(null);
+    const activeEl = document.activeElement;
+    if (activeEl instanceof HTMLElement && scopeRef.current?.contains(activeEl)) {
+      activeEl.blur();
+    }
+  }, [isTransitioningOut]);
 
   const railStops = activeDataset.stations.map((s) => ({
     id: s.id,
@@ -111,8 +188,6 @@ export function ChapterTwoMindsBehind({
               },
             );
           }
-
-          ScrollTrigger.refresh();
         },
       );
 
@@ -129,7 +204,7 @@ export function ChapterTwoMindsBehind({
       if (!hasSelectedPath) {
         ch02PinTriggerRef.current = null;
         setIsPinnedDesktop(false);
-        ScrollTrigger.refresh();
+        scheduleCoalescedRefresh();
         return;
       }
 
@@ -155,7 +230,7 @@ export function ChapterTwoMindsBehind({
               trigger: stage,
               start: 'top top',
               end: () =>
-                `+=${Math.max(getHorizontalDistance(), stage.clientHeight) + 24}`,
+                `+=${Math.max(getHorizontalDistance(), Math.round(window.innerHeight * 2.2)) + 24}`,
               pin: true,
               scrub: 0.65,
               anticipatePin: 1,
@@ -170,11 +245,12 @@ export function ChapterTwoMindsBehind({
               onUpdate: (self) => {
                 const p = self.progress;
                 const trackProgress = Math.min(1, p / 0.96);
-                setChronologyProgress(trackProgress);
-                setActiveStationIndex(Math.min(2, Math.round(trackProgress * 2)));
-                if (trackProgress >= 0.88 && !completedCh02Ref.current) {
-                  completedCh02Ref.current = true;
-                  onChapterCompleteRef.current?.();
+                const lineage = activeLineageRef.current;
+                companyProgressRef.current[lineage] = trackProgress;
+                syncProgressBarDom(trackProgress);
+                updateActiveStation(Math.min(2, Math.round(trackProgress * 2)));
+                if (trackProgress >= 0.95) {
+                  markLineageCompleted(lineage);
                 }
               },
             },
@@ -258,7 +334,7 @@ export function ChapterTwoMindsBehind({
             }
           });
 
-          ScrollTrigger.refresh();
+          scheduleCoalescedRefresh();
 
           return () => {
             ch02PinTriggerRef.current = null;
@@ -272,7 +348,7 @@ export function ChapterTwoMindsBehind({
         () => {
           ch02PinTriggerRef.current = null;
           setIsPinnedDesktop(false);
-          ScrollTrigger.refresh();
+          scheduleCoalescedRefresh();
         },
       );
 
@@ -282,6 +358,38 @@ export function ChapterTwoMindsBehind({
     },
     { scope: scopeRef, dependencies: [hasSelectedPath] },
   );
+
+  // Guard downward scroll at final station so desktop users are never prematurely ejected into Ch03
+  useEffect(() => {
+    const stageEl = stageRef.current;
+    if (!stageEl || !isPinnedDesktop || !hasSelectedPath || reducedMotion) {
+      return;
+    }
+
+    const onWheel = (event: WheelEvent) => {
+      if (event.deltaY <= 0 || isTransitioningOutRef.current) {
+        return;
+      }
+      const pin =
+        ScrollTrigger.getById('ch02-chronology-pin') ??
+        ch02PinTriggerRef.current;
+      if (!pin) {
+        return;
+      }
+      const nearPinEnd =
+        window.scrollY >= pin.start &&
+        window.scrollY <= pin.end + 28 &&
+        pin.progress >= 0.985;
+      if (nearPinEnd) {
+        event.preventDefault();
+      }
+    };
+
+    stageEl.addEventListener('wheel', onWheel, { passive: false });
+    return () => {
+      stageEl.removeEventListener('wheel', onWheel);
+    };
+  }, [hasSelectedPath, isPinnedDesktop, reducedMotion]);
 
   const scrollToStationIndex = useCallback(
     (index: number, behaviorOverride?: ScrollBehavior) => {
@@ -306,8 +414,8 @@ export function ChapterTwoMindsBehind({
           targetY = Math.round(pin.start + 0.48 * span);
         } else {
           targetY = Math.min(
-            Math.floor(pin.end) - 10,
-            Math.round(pin.start + 0.965 * span),
+            Math.floor(pin.end) - 4,
+            Math.round(pin.start + 0.96 * span),
           );
         }
         window.scrollTo({ top: targetY, behavior });
@@ -331,7 +439,6 @@ export function ChapterTwoMindsBehind({
     const content = stageContentRef.current;
     const curtain = convergenceCurtainRef.current;
     const axis = convergenceAxisRef.current;
-    const overlay = intersectionOverlayRef.current;
 
     if (
       reducedMotion ||
@@ -340,7 +447,6 @@ export function ChapterTwoMindsBehind({
       if (content) gsap.set(content, { clearProps: 'transform,opacity' });
       if (curtain) gsap.set(curtain, { autoAlpha: 0 });
       if (axis) gsap.set(axis, { autoAlpha: 0, clearProps: 'transform' });
-      if (overlay) gsap.set(overlay, { autoAlpha: 0, clearProps: 'transform' });
       setSwitchPhase('idle');
       return;
     }
@@ -353,10 +459,10 @@ export function ChapterTwoMindsBehind({
         setSwitchPhase('idle');
 
         window.requestAnimationFrame(() => {
-          const changePathBtn = scopeRef.current?.querySelector<HTMLElement>(
-            '[data-ch02-change-path]',
+          const firstStop = scopeRef.current?.querySelector<HTMLElement>(
+            '[data-ch02-rail-stop="0"]',
           );
-          changePathBtn?.focus({ preventScroll: true });
+          firstStop?.focus({ preventScroll: true });
         });
       },
     });
@@ -371,19 +477,6 @@ export function ChapterTwoMindsBehind({
           autoAlpha: 1,
           duration: 0.56,
           ease: 'power3.out',
-        },
-        0,
-      );
-    }
-
-    if (overlay) {
-      revealTl.to(
-        overlay,
-        {
-          autoAlpha: 0,
-          scale: 1.016,
-          duration: 0.44,
-          ease: 'power2.out',
         },
         0,
       );
@@ -427,17 +520,18 @@ export function ChapterTwoMindsBehind({
     const stationSlots = scope.querySelectorAll<HTMLElement>('[data-station-slot]');
     const lastStation = stationSlots[stationSlots.length - 1];
     let completeObserver: IntersectionObserver | null = null;
-    if (lastStation && hasSelectedPath) {
+    if (lastStation && hasSelectedPath && !isPinnedDesktop) {
       completeObserver = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
-            if (entry.isIntersecting && !completedCh02Ref.current) {
-              completedCh02Ref.current = true;
-              onChapterCompleteRef.current?.();
+            if (entry.isIntersecting) {
+              markLineageCompleted(activeLineageRef.current);
+              updateActiveStation(2);
+              syncProgressBarDom(1);
             }
           }
         },
-        { threshold: 0.25 },
+        { threshold: 0.65 },
       );
       completeObserver.observe(lastStation);
     }
@@ -446,10 +540,19 @@ export function ChapterTwoMindsBehind({
       entryObserver.disconnect();
       completeObserver?.disconnect();
     };
-  }, [hasSelectedPath]);
+  }, [
+    hasSelectedPath,
+    isPinnedDesktop,
+    markLineageCompleted,
+    syncProgressBarDom,
+    updateActiveStation,
+  ]);
 
   useEffect(() => {
     return () => {
+      if (refreshRafRef.current !== null) {
+        window.cancelAnimationFrame(refreshRafRef.current);
+      }
       convergenceTlRef.current?.kill();
     };
   }, []);
@@ -460,16 +563,6 @@ export function ChapterTwoMindsBehind({
     }
 
     const blockBackgroundScroll = (event: WheelEvent | TouchEvent) => {
-      const overlay = intersectionOverlayRef.current;
-      if (
-        switchPhase === 'intersection' &&
-        overlay &&
-        event.target instanceof Node &&
-        overlay.contains(event.target) &&
-        overlay.scrollHeight > overlay.clientHeight + 2
-      ) {
-        return;
-      }
       event.preventDefault();
     };
 
@@ -482,256 +575,81 @@ export function ChapterTwoMindsBehind({
   }, [switchPhase]);
 
   useEffect(() => {
-    if (switchPhase !== 'intersection') {
-      return;
-    }
-
-    const overlay = intersectionOverlayRef.current;
-    const axis = convergenceAxisRef.current;
-    const curtain = convergenceCurtainRef.current;
-
-    if (
-      reducedMotion ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      if (overlay) gsap.set(overlay, { autoAlpha: 1, clearProps: 'transform' });
-      if (axis) gsap.set(axis, { autoAlpha: 0 });
-      if (curtain) gsap.set(curtain, { autoAlpha: 1 });
-      return;
-    }
-
-    if (overlay) {
-      gsap.fromTo(
-        overlay,
-        { autoAlpha: 0, scale: 1.016 },
-        {
-          autoAlpha: 1,
-          scale: 1,
-          duration: 0.42,
-          ease: 'power2.out',
-          clearProps: 'transform',
-        },
-      );
-    }
-
-    if (axis) {
-      gsap.to(axis, { autoAlpha: 0, duration: 0.28, ease: 'power2.out' });
-    }
-  }, [reducedMotion, switchPhase]);
-
-  useEffect(() => {
-    const requestedBehavior = pendingScrollToStartRef.current;
+    const requestedBehavior = pendingScrollBehaviorRef.current;
     const shouldReveal = pendingRevealAfterSwitchRef.current;
     if (!requestedBehavior || selectedLineage === null) {
       return;
     }
-    pendingScrollToStartRef.current = null;
+    const savedProgress = pendingScrollProgressRef.current;
+    pendingScrollBehaviorRef.current = null;
     pendingRevealAfterSwitchRef.current = false;
 
+    const targetIdx = savedProgress >= 0.92 ? 2 : savedProgress >= 0.45 ? 1 : 0;
+    syncProgressBarDom(savedProgress);
+    updateActiveStation(targetIdx);
+
+    if (refreshRafRef.current !== null) {
+      window.cancelAnimationFrame(refreshRafRef.current);
+      refreshRafRef.current = null;
+    }
     ScrollTrigger.refresh();
     window.requestAnimationFrame(() => {
-      scrollToStationIndex(0, requestedBehavior);
+      scrollToStationIndex(targetIdx, requestedBehavior);
       if (shouldReveal) {
         window.requestAnimationFrame(() => {
           runEntranceReveal();
         });
       }
     });
-  }, [runEntranceReveal, scrollToStationIndex, selectedLineage]);
+  }, [
+    runEntranceReveal,
+    scrollToStationIndex,
+    selectedLineage,
+    syncProgressBarDom,
+    updateActiveStation,
+  ]);
 
   const handleSelectCompany = useCallback(
     (lineage: LineageId) => {
-      setActiveStationIndex(0);
-      setChronologyProgress(0);
+      if (isTransitioningOutRef.current) {
+        return;
+      }
+      const savedTargetProgress = companyProgressRef.current[lineage] ?? 0;
+      const targetIdx =
+        savedTargetProgress >= 0.92 ? 2 : savedTargetProgress >= 0.45 ? 1 : 0;
+      syncProgressBarDom(savedTargetProgress);
+      updateActiveStation(targetIdx);
 
       if (selectedLineage === lineage) {
         window.requestAnimationFrame(() => {
-          scrollToStationIndex(0);
+          scrollToStationIndex(targetIdx);
         });
         return;
       }
 
-      pendingScrollToStartRef.current = reducedMotion ? 'auto' : 'smooth';
+      pendingScrollProgressRef.current = savedTargetProgress;
+      pendingScrollBehaviorRef.current = reducedMotion ? 'auto' : 'smooth';
       setSelectedLineage(lineage);
     },
-    [reducedMotion, scrollToStationIndex, selectedLineage],
-  );
-
-  const handleReturnToSelection = useCallback(() => {
-    if (switchPhase !== 'idle') {
-      return;
-    }
-
-    pathInvokerRef.current =
-      document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-
-    if (
-      reducedMotion ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      setSwitchPhase('intersection');
-      return;
-    }
-
-    convergenceTlRef.current?.kill();
-    setSwitchPhase('departing');
-
-    const content = stageContentRef.current;
-    const curtain = convergenceCurtainRef.current;
-    const axis = convergenceAxisRef.current;
-
-    const tl = gsap.timeline({
-      onComplete: () => {
-        setSwitchPhase('intersection');
-      },
-    });
-    convergenceTlRef.current = tl;
-
-    if (content) {
-      tl.to(
-        content,
-        {
-          scale: 0.945,
-          autoAlpha: 0,
-          duration: 0.44,
-          ease: 'power3.inOut',
-        },
-        0,
-      );
-    }
-
-    if (curtain) {
-      tl.fromTo(
-        curtain,
-        { autoAlpha: 0 },
-        { autoAlpha: 1, duration: 0.36, ease: 'power2.inOut' },
-        0.06,
-      );
-    }
-
-    if (axis) {
-      tl.fromTo(
-        axis,
-        { scaleY: 0, autoAlpha: 0 },
-        { scaleY: 1, autoAlpha: 0.9, duration: 0.38, ease: 'power3.inOut' },
-        0.06,
-      );
-    }
-  }, [reducedMotion, switchPhase]);
-
-  const handleResumeFromIntersection = useCallback(() => {
-    if (switchPhase !== 'intersection') {
-      return;
-    }
-
-    const restoreInvokerFocus = () => {
-      window.requestAnimationFrame(() => {
-        pathInvokerRef.current?.focus({ preventScroll: true });
-      });
-    };
-
-    const content = stageContentRef.current;
-    const curtain = convergenceCurtainRef.current;
-    const axis = convergenceAxisRef.current;
-    const overlay = intersectionOverlayRef.current;
-
-    if (
-      reducedMotion ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      if (content) gsap.set(content, { clearProps: 'transform,opacity' });
-      if (curtain) gsap.set(curtain, { autoAlpha: 0 });
-      if (axis) gsap.set(axis, { autoAlpha: 0, clearProps: 'transform' });
-      setSwitchPhase('idle');
-      restoreInvokerFocus();
-      return;
-    }
-
-    convergenceTlRef.current?.kill();
-    const resumeTl = gsap.timeline({
-      onComplete: () => {
-        if (content) gsap.set(content, { clearProps: 'transform,opacity' });
-        if (curtain) gsap.set(curtain, { autoAlpha: 0 });
-        if (axis) gsap.set(axis, { autoAlpha: 0, clearProps: 'transform' });
-        setSwitchPhase('idle');
-        restoreInvokerFocus();
-      },
-    });
-    convergenceTlRef.current = resumeTl;
-
-    if (overlay) {
-      resumeTl.to(
-        overlay,
-        { autoAlpha: 0, duration: 0.3, ease: 'power2.in' },
-        0,
-      );
-    }
-    if (curtain) {
-      resumeTl.to(
-        curtain,
-        { autoAlpha: 0, duration: 0.34, ease: 'power2.out' },
-        0.08,
-      );
-    }
-    if (axis) {
-      resumeTl.to(axis, { autoAlpha: 0, duration: 0.2 }, 0);
-    }
-    if (content) {
-      resumeTl.to(
-        content,
-        {
-          scale: 1,
-          autoAlpha: 1,
-          duration: 0.42,
-          ease: 'power3.out',
-        },
-        0.08,
-      );
-    }
-  }, [reducedMotion, switchPhase]);
-
-  const handleIntersectionSelectionComplete = useCallback(
-    (lineage: LineageId) => {
-      const content = stageContentRef.current;
-      const curtain = convergenceCurtainRef.current;
-
-      if (curtain) {
-        gsap.set(curtain, { autoAlpha: 1 });
-      }
-      if (content) {
-        gsap.set(content, { autoAlpha: 0, scale: 0.976 });
-      }
-
-      setSwitchPhase('entering');
-      setActiveStationIndex(0);
-      setChronologyProgress(0);
-
-      if (selectedLineage === lineage) {
-        ScrollTrigger.refresh();
-        window.requestAnimationFrame(() => {
-          scrollToStationIndex(0, 'auto');
-          window.requestAnimationFrame(() => {
-            runEntranceReveal();
-          });
-        });
-        return;
-      }
-
-      pendingScrollToStartRef.current = 'auto';
-      pendingRevealAfterSwitchRef.current = true;
-      setSelectedLineage(lineage);
-    },
-    [runEntranceReveal, scrollToStationIndex, selectedLineage],
+    [
+      reducedMotion,
+      scrollToStationIndex,
+      selectedLineage,
+      syncProgressBarDom,
+      updateActiveStation,
+    ],
   );
 
   const handleExploreAlternate = useCallback(() => {
-    if (switchPhase !== 'idle') {
+    if (switchPhase !== 'idle' || isTransitioningOutRef.current) {
       return;
     }
 
     const nextLineage: LineageId = activeLineage === 'nvidia' ? 'ati' : 'nvidia';
+    const nextSavedProgress = companyProgressRef.current[nextLineage] ?? 0;
+    const nextTargetIdx =
+      nextSavedProgress >= 0.92 ? 2 : nextSavedProgress >= 0.45 ? 1 : 0;
+
     pathInvokerRef.current =
       document.activeElement instanceof HTMLElement
         ? document.activeElement
@@ -741,9 +659,10 @@ export function ChapterTwoMindsBehind({
       reducedMotion ||
       window.matchMedia('(prefers-reduced-motion: reduce)').matches
     ) {
-      setActiveStationIndex(0);
-      setChronologyProgress(0);
-      pendingScrollToStartRef.current = 'auto';
+      syncProgressBarDom(nextSavedProgress);
+      updateActiveStation(nextTargetIdx);
+      pendingScrollProgressRef.current = nextSavedProgress;
+      pendingScrollBehaviorRef.current = 'auto';
       setSelectedLineage(nextLineage);
       return;
     }
@@ -758,9 +677,10 @@ export function ChapterTwoMindsBehind({
     const tl = gsap.timeline({
       onComplete: () => {
         setSwitchPhase('entering');
-        setActiveStationIndex(0);
-        setChronologyProgress(0);
-        pendingScrollToStartRef.current = 'auto';
+        syncProgressBarDom(nextSavedProgress);
+        updateActiveStation(nextTargetIdx);
+        pendingScrollProgressRef.current = nextSavedProgress;
+        pendingScrollBehaviorRef.current = 'auto';
         pendingRevealAfterSwitchRef.current = true;
         setSelectedLineage(nextLineage);
       },
@@ -799,10 +719,28 @@ export function ChapterTwoMindsBehind({
     }
 
     tl.to({}, { duration: 0.14 }, 0.44);
-  }, [activeLineage, reducedMotion, switchPhase]);
+  }, [
+    activeLineage,
+    reducedMotion,
+    switchPhase,
+    syncProgressBarDom,
+    updateActiveStation,
+  ]);
+
+  const handleContinueToChapterThree = useCallback(() => {
+    if (isTransitioningOutRef.current) {
+      return;
+    }
+    markLineageCompleted(activeLineageRef.current);
+    onChapterCompleteRef.current?.();
+    onNavigateNextChapterRef.current?.();
+  }, [markLineageCompleted]);
 
   const openDossierForEnd = useCallback(
     (stationId: string, trigger?: HTMLButtonElement | null) => {
+      if (isTransitioningOutRef.current) {
+        return;
+      }
       if (trigger) {
         lastInvokerRef.current = trigger;
       }
@@ -829,6 +767,10 @@ export function ChapterTwoMindsBehind({
       data-chapter="02"
       data-path-locked={hasSelectedPath ? 'false' : 'true'}
       data-active-lineage={selectedLineage ?? 'none'}
+      data-nvidia-complete={completedLineages.nvidia ? 'true' : 'false'}
+      data-ati-complete={completedLineages.ati ? 'true' : 'false'}
+      inert={isTransitioningOut}
+      aria-hidden={isTransitioningOut ? true : undefined}
     >
       <div className={styles.srLiveAnnouncer} aria-live="polite" aria-atomic="true">
         {selectedLineage
@@ -857,12 +799,11 @@ export function ChapterTwoMindsBehind({
             <div
               ref={stageContentRef}
               className={styles.stageContent}
-              inert={switchPhase !== 'idle'}
+              inert={switchPhase !== 'idle' || isTransitioningOut}
             >
               <ContextualLineageBar
                 activeLineage={activeLineage}
                 isPinnedDesktop={isPinnedDesktop}
-                onChangePath={handleReturnToSelection}
               />
 
               <div ref={trackRef} className={styles.horizontalTrack} data-ch02-track>
@@ -878,6 +819,7 @@ export function ChapterTwoMindsBehind({
                         lineage={activeLineage}
                         onOpenEndDossier={openDossierForEnd}
                         onExploreAlternate={handleExploreAlternate}
+                        onContinueChapterThree={handleContinueToChapterThree}
                       />
                     </div>
                   </div>
@@ -887,7 +829,7 @@ export function ChapterTwoMindsBehind({
               <ChronologyProgressRail
                 stops={railStops}
                 activeIndex={activeStationIndex}
-                progressRatio={chronologyProgress}
+                progressFillRef={progressFillRef}
                 activeLineage={activeLineage}
                 onSelectStop={scrollToStationIndex}
               />
@@ -906,25 +848,6 @@ export function ChapterTwoMindsBehind({
               data-ch02-convergence-axis
               aria-hidden="true"
             />
-
-            {switchPhase === 'intersection' || switchPhase === 'entering' ? (
-              <div
-                ref={intersectionOverlayRef}
-                className={styles.intersectionOverlay}
-                data-ch02-intersection-overlay
-                role="dialog"
-                aria-modal="true"
-                aria-label="Chapter 02 Path Intersection"
-              >
-                <DualArchivalOpening
-                  mode="intersection"
-                  activeLineage={activeLineage}
-                  reducedMotion={reducedMotion}
-                  onSelectCompany={handleIntersectionSelectionComplete}
-                  onResumeCurrent={handleResumeFromIntersection}
-                />
-              </div>
-            ) : null}
           </section>
         </>
       ) : null}

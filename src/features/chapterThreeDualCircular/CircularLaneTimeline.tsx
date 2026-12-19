@@ -72,11 +72,6 @@ function renderStationVisual(station: DualYearGpuStation) {
           </div>
         </div>
       )}
-      {station.imageCredit && (
-        <figcaption className={styles.imageCredit}>
-          {station.imageCredit}
-        </figcaption>
-      )}
     </figure>
   );
 }
@@ -93,6 +88,7 @@ export function CircularLaneTimeline({
 }: CircularLaneTimelineProps) {
   const laneRef = useRef<HTMLElement>(null);
   const transitionStageRef = useRef<HTMLDivElement>(null);
+  const originTraceRef = useRef<HTMLSpanElement>(null);
   const incomingMediaRef = useRef<HTMLDivElement>(null);
   const incomingYearRef = useRef<HTMLSpanElement>(null);
   const incomingTitleRef = useRef<HTMLHeadingElement>(null);
@@ -137,6 +133,9 @@ export function CircularLaneTimeline({
 
     if (prefersReduced) {
       entranceTlRef.current?.kill();
+      if (originTraceRef.current) {
+        gsap.set(originTraceRef.current, { autoAlpha: 0 });
+      }
       setExitingStation(null);
       return;
     }
@@ -147,8 +146,8 @@ export function CircularLaneTimeline({
       `[data-ch03c-station="${lane.vendor}-${activeStation.yearLabel}"]`,
     );
 
-    let fromX = isLeft ? -84 : 84;
-    let fromY = direction * 34;
+    let fromX = isLeft ? -132 : 132;
+    let fromY = direction * 46;
 
     if (activeNodeEl && stageEl) {
       const nodeRect = activeNodeEl.getBoundingClientRect();
@@ -162,35 +161,46 @@ export function CircularLaneTimeline({
           nodeRect.top +
           nodeRect.height / 2 -
           (stageRect.top + stageRect.height / 2);
-        fromX = clamp(rawDx * 0.24, -108, 108);
-        fromY = clamp(rawDy * 0.32 + direction * 28, -74, 74);
+        fromX = clamp(rawDx * 0.42, -190, 190);
+        fromY = clamp(rawDy * 0.42 + direction * 22, -135, 135);
       }
     }
 
     entranceVectorRef.current = { fromX, fromY };
     entranceTlRef.current?.kill();
 
+    if (originTraceRef.current) {
+      const angleDeg = (Math.atan2(-fromY, -fromX) * 180) / Math.PI;
+      gsap.set(originTraceRef.current, {
+        x: fromX * 0.72,
+        y: fromY * 0.72,
+        scale: 0.4,
+        rotation: angleDeg,
+        autoAlpha: 0.55,
+      });
+    }
+
     // Set initial frame synchronously before paint to guarantee zero jump/flicker
     if (incomingMediaRef.current) {
       gsap.set(incomingMediaRef.current, {
         x: fromX,
         y: fromY,
-        scale: 0.89,
+        scale: 0.66,
         autoAlpha: 0,
-        clipPath: isLeft ? 'inset(4% 12% 4% 0%)' : 'inset(4% 0% 4% 12%)',
+        clipPath: isLeft ? 'inset(6% 18% 6% 0%)' : 'inset(6% 0% 6% 18%)',
       });
     }
     if (incomingYearRef.current) {
       gsap.set(incomingYearRef.current, {
-        x: fromX * 0.3,
-        y: fromY * 0.22,
+        x: fromX * 0.34,
+        y: fromY * 0.28,
         autoAlpha: 0,
       });
     }
     if (incomingTitleRef.current) {
       gsap.set(incomingTitleRef.current, {
-        x: fromX * 0.2,
-        y: fromY * 0.14,
+        x: fromX * 0.22,
+        y: fromY * 0.18,
         autoAlpha: 0,
       });
     }
@@ -216,16 +226,48 @@ export function CircularLaneTimeline({
     });
     entranceTlRef.current = tl;
 
+    const activePulseEl = laneRef.current?.querySelector<HTMLElement>(
+      `[data-ch03c-station="${lane.vendor}-${activeStation.yearLabel}"] [data-ch03c-pulse]`,
+    );
+    if (activePulseEl) {
+      tl.fromTo(
+        activePulseEl,
+        { scale: 0.7, autoAlpha: 0.72 },
+        {
+          scale: 2.25,
+          autoAlpha: 0,
+          duration: 0.46,
+          ease: 'power2.out',
+        },
+        0,
+      );
+    }
+
+    if (originTraceRef.current) {
+      tl.to(
+        originTraceRef.current,
+        {
+          x: fromX * 0.14,
+          y: fromY * 0.14,
+          scale: 1.15,
+          autoAlpha: 0,
+          duration: 0.42,
+          ease: 'power2.out',
+        },
+        0,
+      );
+    }
+
     if (exitingLayerRef.current) {
       tl.fromTo(
         exitingLayerRef.current,
         { x: 0, y: 0, scale: 1, autoAlpha: 0.88 },
         {
-          x: -fromX * 0.52,
-          y: -fromY * 0.7,
-          scale: 0.94,
+          x: -fromX * 0.45,
+          y: -fromY * 0.48,
+          scale: 0.88,
           autoAlpha: 0,
-          duration: 0.34,
+          duration: 0.3,
           ease: 'power2.in',
         },
         0,
@@ -240,8 +282,8 @@ export function CircularLaneTimeline({
         scale: 1,
         autoAlpha: 1,
         clipPath: 'inset(0% 0% 0% 0%)',
-        duration: 0.52,
-        ease: 'power3.out',
+        duration: 0.54,
+        ease: 'back.out(1.12)',
       },
       0.04,
     )
@@ -254,7 +296,7 @@ export function CircularLaneTimeline({
           duration: 0.34,
           ease: 'power2.out',
         },
-        0.12,
+        0.1,
       )
       .to(
         titleEl,
@@ -265,7 +307,7 @@ export function CircularLaneTimeline({
           duration: 0.38,
           ease: 'power3.out',
         },
-        0.18,
+        0.17,
       );
 
     // Ensure card settles visibly even if rAF pauses right after a fast wheel burst
@@ -278,7 +320,7 @@ export function CircularLaneTimeline({
     return () => {
       window.clearTimeout(safetyTimer);
     };
-  }, [exitingStation]);
+  }, [activeStation.yearLabel, exitingStation, lane.vendor]);
 
   useEffect(() => {
     return () => {
@@ -385,6 +427,11 @@ export function CircularLaneTimeline({
                 }}
               >
                 <span className={styles.stationDot} aria-hidden="true" />
+                <span
+                  className={styles.stationPulseRing}
+                  data-ch03c-pulse={`${lane.vendor}-${station.yearLabel}`}
+                  aria-hidden="true"
+                />
                 <span className={styles.stationYearTag}>
                   {station.yearLabel}
                 </span>
@@ -411,6 +458,12 @@ export function CircularLaneTimeline({
         </header>
 
         <div ref={transitionStageRef} className={styles.transitionStage}>
+          <span
+            ref={originTraceRef}
+            className={styles.radialOriginTrace}
+            data-ch03c-origin-trace={lane.vendor}
+            aria-hidden="true"
+          />
           <div className={styles.incomingContent}>
             <div ref={incomingMediaRef} data-ch03c-incoming-media={lane.vendor}>
               {renderStationVisual(activeStation)}

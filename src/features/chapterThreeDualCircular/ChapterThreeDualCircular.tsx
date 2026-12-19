@@ -1,10 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ChapterTransition } from '../../components/ChapterTransition';
 import {
   DUAL_STATION_HYSTERESIS_DEG,
   DUAL_TOTAL_ARC_DEG,
   DUAL_YEAR_STEP_DEG,
-  NEXT_CHAPTER_UNLOCK_THRESHOLD,
   NVIDIA_TIMELINE_LANE,
   RADEON_TIMELINE_LANE,
 } from '../../data/chapterThreeDualCircularData';
@@ -21,17 +19,40 @@ import styles from './ChapterThreeDualCircular.module.css';
 interface ChapterThreeDualCircularProps {
   readonly reducedMotion: boolean;
   readonly initialNextChapterUnlocked?: boolean;
+  readonly isExternalTransitionBlocking?: boolean;
   readonly onNextChapterUnlock?: () => void;
+  readonly onNavigatePreviousChapter?: () => void;
   readonly onNavigateNextChapter?: () => void;
   readonly onChapterEnter?: () => void;
 }
 
-// Full-duration scroll journey (~0.75 * innerHeight per year across all 9 stations / 176 deg)
-const DEGREES_PER_FULL_PIN = 200;
-const PIN_HEIGHT_MULTIPLIER = 6.8;
+const WHEEL_DEG_MULTIPLIER = 0.095;
+const MAX_WHEEL_STEP_DEG = 26;
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.max(min, Math.min(max, value));
+}
 
 function clampArc(deg: number): number {
-  return Math.max(0, Math.min(DUAL_TOTAL_ARC_DEG, deg));
+  return clamp(deg, 0, DUAL_TOTAL_ARC_DEG);
+}
+
+function normalizeWheelDeltaY(event: WheelEvent): number {
+  if (event.deltaMode === 1) {
+    return event.deltaY * 32;
+  }
+  if (event.deltaMode === 2) {
+    return event.deltaY * 280;
+  }
+  return event.deltaY;
+}
+
+function isStageDocked(rect: DOMRect): boolean {
+  return (
+    rect.height > 0 &&
+    rect.top <= 48 &&
+    rect.bottom >= window.innerHeight - 160
+  );
 }
 
 function resolveNearestYearIndex(
@@ -84,14 +105,13 @@ function resolveLaneVisualState(
 export function ChapterThreeDualCircular({
   reducedMotion,
   initialNextChapterUnlocked = false,
+  isExternalTransitionBlocking = false,
   onNextChapterUnlock,
+  onNavigatePreviousChapter,
   onNavigateNextChapter,
   onChapterEnter,
 }: ChapterThreeDualCircularProps) {
   const scopeRef = useRef<HTMLDivElement>(null);
-  const thresholdRef = useRef<HTMLDivElement>(null);
-  const curtainRef = useRef<HTMLElement>(null);
-  const curtainInnerRef = useRef<HTMLDivElement>(null);
   const stageRef = useRef<HTMLElement>(null);
   const adaptiveRef = useRef<HTMLElement>(null);
 
@@ -100,9 +120,12 @@ export function ChapterThreeDualCircular({
 
   const nvidiaArcProxyRef = useRef<{ deg: number }>({ deg: 0 });
   const radeonArcProxyRef = useRef<{ deg: number }>({ deg: 0 });
-  const lastScrollProgressRef = useRef<number>(0);
-  const wasPinActiveRef = useRef<boolean>(false);
-  const pinTriggerRef = useRef<ScrollTrigger | null>(null);
+  const nvidiaQuickToRef = useRef<gsap.QuickToFunc | null>(null);
+  const radeonQuickToRef = useRef<gsap.QuickToFunc | null>(null);
+  const stepTweenRef = useRef<gsap.core.Tween | null>(null);
+  const nvidiaTargetDegRef = useRef<number>(0);
+  const radeonTargetDegRef = useRef<number>(0);
+  const touchLastYRef = useRef<number | null>(null);
 
   const activeOwnerRef = useRef<DualTimelineVendor | null>(null);
   const ownerSourceRef = useRef<TimelineOwnershipSource | null>(null);
@@ -110,10 +133,13 @@ export function ChapterThreeDualCircular({
 
   const nvidiaIdxRef = useRef<number>(0);
   const radeonIdxRef = useRef<number>(0);
-  const nextChapterUnlockedRef = useRef<boolean>(initialNextChapterUnlocked);
   const onNextChapterUnlockRef = useRef(onNextChapterUnlock);
+  const onNavigatePreviousChapterRef = useRef(onNavigatePreviousChapter);
+  const onNavigateNextChapterRef = useRef(onNavigateNextChapter);
   const onChapterEnterRef = useRef(onChapterEnter);
   onNextChapterUnlockRef.current = onNextChapterUnlock;
+  onNavigatePreviousChapterRef.current = onNavigatePreviousChapter;
+  onNavigateNextChapterRef.current = onNavigateNextChapter;
   onChapterEnterRef.current = onChapterEnter;
 
   const [activeOwner, setActiveOwner] = useState<DualTimelineVendor | null>(
@@ -129,8 +155,7 @@ export function ChapterThreeDualCircular({
   const [isAdaptiveMode, setIsAdaptiveMode] = useState<boolean>(false);
 
   useEffect(() => {
-    if (initialNextChapterUnlocked && !nextChapterUnlockedRef.current) {
-      nextChapterUnlockedRef.current = true;
+    if (initialNextChapterUnlocked) {
       setNextChapterUnlocked(true);
     }
   }, [initialNextChapterUnlocked]);
@@ -158,32 +183,6 @@ export function ChapterThreeDualCircular({
     };
   }, []);
 
-  const evaluateNextChapterUnlock = useCallback((useIndexFallback = false) => {
-    if (nextChapterUnlockedRef.current) {
-      return;
-    }
-
-    const nvArcRatio = nvidiaArcProxyRef.current.deg / DUAL_TOTAL_ARC_DEG;
-    const rdArcRatio = radeonArcProxyRef.current.deg / DUAL_TOTAL_ARC_DEG;
-    let maxRatio = Math.max(nvArcRatio, rdArcRatio);
-
-    if (useIndexFallback) {
-      const nvIdxRatio =
-        nvidiaIdxRef.current /
-        Math.max(1, NVIDIA_TIMELINE_LANE.stations.length - 1);
-      const rdIdxRatio =
-        radeonIdxRef.current /
-        Math.max(1, RADEON_TIMELINE_LANE.stations.length - 1);
-      maxRatio = Math.max(maxRatio, nvIdxRatio, rdIdxRatio);
-    }
-
-    if (maxRatio >= NEXT_CHAPTER_UNLOCK_THRESHOLD) {
-      nextChapterUnlockedRef.current = true;
-      setNextChapterUnlocked(true);
-      onNextChapterUnlockRef.current?.();
-    }
-  }, []);
-
   const syncNvidiaLaneDom = useCallback(() => {
     const el = nvidiaRingRef.current;
     if (!el) {
@@ -202,8 +201,7 @@ export function ChapterThreeDualCircular({
       nvidiaIdxRef.current = nextIdx;
       setNvidiaActiveIdx(nextIdx);
     }
-    evaluateNextChapterUnlock(false);
-  }, [evaluateNextChapterUnlock]);
+  }, []);
 
   const syncRadeonLaneDom = useCallback(() => {
     const el = radeonRingRef.current;
@@ -223,14 +221,10 @@ export function ChapterThreeDualCircular({
       radeonIdxRef.current = nextIdx;
       setRadeonActiveIdx(nextIdx);
     }
-    evaluateNextChapterUnlock(false);
-  }, [evaluateNextChapterUnlock]);
+  }, []);
 
   const claimOwnership = useCallback(
     (vendor: DualTimelineVendor, source: TimelineOwnershipSource) => {
-      if (pinTriggerRef.current) {
-        lastScrollProgressRef.current = pinTriggerRef.current.progress;
-      }
       activeOwnerRef.current = vendor;
       ownerSourceRef.current = source;
       setActiveOwner(vendor);
@@ -243,9 +237,6 @@ export function ChapterThreeDualCircular({
     if (ownerSourceRef.current !== 'pointer') {
       return;
     }
-    if (pinTriggerRef.current) {
-      lastScrollProgressRef.current = pinTriggerRef.current.progress;
-    }
     activeOwnerRef.current = null;
     ownerSourceRef.current = null;
     setActiveOwner(null);
@@ -253,9 +244,6 @@ export function ChapterThreeDualCircular({
   }, []);
 
   const releaseAllOwnership = useCallback(() => {
-    if (pinTriggerRef.current) {
-      lastScrollProgressRef.current = pinTriggerRef.current.progress;
-    }
     activeOwnerRef.current = null;
     ownerSourceRef.current = null;
     setActiveOwner(null);
@@ -292,131 +280,62 @@ export function ChapterThreeDualCircular({
         '(min-width: 1024px) and (prefers-reduced-motion: no-preference)',
         () => {
           setIsAdaptiveMode(false);
-          const threshold = thresholdRef.current;
-          const curtain = curtainRef.current;
-          const curtainInner = curtainInnerRef.current;
           const stage = stageRef.current;
           if (!stage) {
             return;
           }
 
-          let curtainTl: gsap.core.Timeline | null = null;
-          if (threshold && curtain && curtainInner) {
-            gsap.set(curtain, { xPercent: 100 });
-            gsap.set(curtainInner, { autoAlpha: 0, y: 18, scale: 0.985 });
-            curtainTl = gsap.timeline({
-              scrollTrigger: {
-                id: 'ch03c-threshold-reveal',
-                trigger: threshold,
-                start: 'top top',
-                end: () => `+=${Math.round(window.innerHeight * 1.45)}`,
-                pin: true,
-                scrub: 0.85,
-                anticipatePin: 1,
-                invalidateOnRefresh: true,
-                refreshPriority: -1,
-              },
-            });
-            curtainTl
-              .to(curtain, { xPercent: 0, ease: 'power2.inOut', duration: 0.56 }, 0)
-              .to(
-                curtainInner,
-                { autoAlpha: 1, y: 0, scale: 1, ease: 'power2.out', duration: 0.34 },
-                0.32,
-              )
-              .to(
-                curtainInner,
-                { scale: 1.015, ease: 'none', duration: 0.34 },
-                0.66,
-              );
-          }
-
           syncNvidiaLaneDom();
           syncRadeonLaneDom();
 
-          const pinSt = ScrollTrigger.create({
-            id: 'ch03c-dual-pin',
+          nvidiaQuickToRef.current = gsap.quickTo(
+            nvidiaArcProxyRef.current,
+            'deg',
+            {
+              duration: 0.22,
+              ease: 'power2.out',
+              onUpdate: syncNvidiaLaneDom,
+            },
+          );
+          radeonQuickToRef.current = gsap.quickTo(
+            radeonArcProxyRef.current,
+            'deg',
+            {
+              duration: 0.22,
+              ease: 'power2.out',
+              onUpdate: syncRadeonLaneDom,
+            },
+          );
+
+          const stageObserver = ScrollTrigger.create({
+            id: 'ch03c-stage-observer',
             trigger: stage,
-            start: 'top top',
-            end: () =>
-              `+=${Math.round(window.innerHeight * PIN_HEIGHT_MULTIPLIER)}`,
-            pin: true,
-            scrub: 0.75,
-            anticipatePin: 1,
+            start: 'top 55%',
+            end: 'bottom 45%',
             invalidateOnRefresh: true,
             refreshPriority: -2,
-            onEnter: (self) => {
-              wasPinActiveRef.current = true;
-              lastScrollProgressRef.current = self.progress;
+            onEnter: () => {
               onChapterEnterRef.current?.();
             },
-            onEnterBack: (self) => {
-              wasPinActiveRef.current = true;
-              lastScrollProgressRef.current = self.progress;
+            onEnterBack: () => {
               onChapterEnterRef.current?.();
-            },
-            onLeave: (self) => {
-              wasPinActiveRef.current = false;
-              lastScrollProgressRef.current = self.progress;
-            },
-            onLeaveBack: (self) => {
-              wasPinActiveRef.current = false;
-              lastScrollProgressRef.current = self.progress;
-            },
-            onUpdate: (self) => {
-              if (!self.isActive) {
-                wasPinActiveRef.current = false;
-                lastScrollProgressRef.current = self.progress;
-                return;
-              }
-
-              if (!wasPinActiveRef.current) {
-                wasPinActiveRef.current = true;
-              }
-
-              const deltaP = self.progress - lastScrollProgressRef.current;
-              lastScrollProgressRef.current = self.progress;
-
-              const currentOwner = activeOwnerRef.current;
-              if (!currentOwner || deltaP === 0) {
-                return;
-              }
-
-              const deltaDeg = deltaP * DEGREES_PER_FULL_PIN;
-              if (currentOwner === 'nvidia') {
-                gsap.killTweensOf(nvidiaArcProxyRef.current);
-                nvidiaArcProxyRef.current.deg = clampArc(
-                  nvidiaArcProxyRef.current.deg + deltaDeg,
-                );
-                syncNvidiaLaneDom();
-              } else {
-                gsap.killTweensOf(radeonArcProxyRef.current);
-                radeonArcProxyRef.current.deg = clampArc(
-                  radeonArcProxyRef.current.deg + deltaDeg,
-                );
-                syncRadeonLaneDom();
-              }
             },
           });
 
-          pinTriggerRef.current = pinSt;
-          lastScrollProgressRef.current = pinSt.progress;
-          wasPinActiveRef.current = pinSt.isActive;
-          ScrollTrigger.refresh();
-
           return () => {
-            pinTriggerRef.current = null;
-            pinSt.kill();
-            curtainTl?.scrollTrigger?.kill();
-            curtainTl?.kill();
+            nvidiaQuickToRef.current = null;
+            radeonQuickToRef.current = null;
+            stepTweenRef.current?.kill();
+            stepTweenRef.current = null;
+            stageObserver.kill();
           };
         },
       );
 
       mm.add('(max-width: 1023px), (prefers-reduced-motion: reduce)', () => {
+        nvidiaQuickToRef.current = null;
+        radeonQuickToRef.current = null;
         setIsAdaptiveMode(true);
-        pinTriggerRef.current = null;
-        ScrollTrigger.refresh();
       });
 
       return () => {
@@ -425,6 +344,197 @@ export function ChapterThreeDualCircular({
     },
     { scope: scopeRef },
   );
+
+  const driveLaneByDelta = useCallback(
+    (vendor: DualTimelineVendor, deltaDeg: number) => {
+      const targetRef =
+        vendor === 'nvidia' ? nvidiaTargetDegRef : radeonTargetDegRef;
+      const proxy =
+        vendor === 'nvidia'
+          ? nvidiaArcProxyRef.current
+          : radeonArcProxyRef.current;
+      const syncFn = vendor === 'nvidia' ? syncNvidiaLaneDom : syncRadeonLaneDom;
+      const quickFn =
+        vendor === 'nvidia' ? nvidiaQuickToRef.current : radeonQuickToRef.current;
+
+      const nextTarget = clampArc(targetRef.current + deltaDeg);
+      targetRef.current = nextTarget;
+
+      if (stepTweenRef.current) {
+        stepTweenRef.current.kill();
+        stepTweenRef.current = null;
+        if (quickFn) {
+          quickFn(nextTarget, proxy.deg);
+          return;
+        }
+      }
+
+      if (quickFn) {
+        quickFn(nextTarget);
+        return;
+      }
+
+      gsap.to(proxy, {
+        deg: nextTarget,
+        duration: 0.22,
+        ease: 'power2.out',
+        overwrite: 'auto',
+        onUpdate: syncFn,
+      });
+    },
+    [syncNvidiaLaneDom, syncRadeonLaneDom],
+  );
+
+  // Scoped independent desktop wheel + touch exploration inside #chapter-03-evolution
+  useEffect(() => {
+    const stageEl = stageRef.current;
+    if (!stageEl || isAdaptiveMode || reducedMotion) {
+      return;
+    }
+
+    const resolveInteractionOwner = (
+      clientX: number,
+      rect: DOMRect,
+      fallbackSource: TimelineOwnershipSource,
+    ): DualTimelineVendor => {
+      if (activeOwnerRef.current) {
+        return activeOwnerRef.current;
+      }
+      const inferred: DualTimelineVendor =
+        clientX < rect.left + rect.width / 2 ? 'nvidia' : 'radeon';
+      claimOwnership(inferred, fallbackSource);
+      return inferred;
+    };
+
+    const alignStageToViewportTop = (rect: DOMRect) => {
+      if (Math.abs(rect.top) > 2) {
+        window.scrollTo({
+          top: Math.round(window.scrollY + rect.top),
+          behavior: 'auto',
+        });
+      }
+    };
+
+    const onWheel = (event: WheelEvent) => {
+      const rect = stageEl.getBoundingClientRect();
+      if (!isStageDocked(rect)) {
+        return;
+      }
+
+      const normDeltaY = normalizeWheelDeltaY(event);
+      if (Math.abs(normDeltaY) < 0.5) {
+        return;
+      }
+
+      const owner = resolveInteractionOwner(event.clientX, rect, 'pointer');
+      const deltaDeg = clamp(
+        normDeltaY * WHEEL_DEG_MULTIPLIER,
+        -MAX_WHEEL_STEP_DEG,
+        MAX_WHEEL_STEP_DEG,
+      );
+
+      if (normDeltaY > 0) {
+        event.preventDefault();
+        alignStageToViewportTop(rect);
+        onChapterEnterRef.current?.();
+        driveLaneByDelta(owner, deltaDeg);
+        return;
+      }
+
+      const currentTarget =
+        owner === 'nvidia'
+          ? nvidiaTargetDegRef.current
+          : radeonTargetDegRef.current;
+      const currentProxy =
+        owner === 'nvidia'
+          ? nvidiaArcProxyRef.current.deg
+          : radeonArcProxyRef.current.deg;
+
+      if (currentTarget > 0.5 || currentProxy > 0.5) {
+        event.preventDefault();
+        alignStageToViewportTop(rect);
+        onChapterEnterRef.current?.();
+        driveLaneByDelta(owner, deltaDeg);
+      }
+    };
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) {
+        touchLastYRef.current = null;
+        return;
+      }
+      const touch = event.touches[0];
+      touchLastYRef.current = touch.clientY;
+      const rect = stageEl.getBoundingClientRect();
+      const side: DualTimelineVendor =
+        touch.clientX < rect.left + rect.width / 2 ? 'nvidia' : 'radeon';
+      claimOwnership(side, 'touch');
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (event.touches.length !== 1 || touchLastYRef.current === null) {
+        return;
+      }
+      const rect = stageEl.getBoundingClientRect();
+      if (!isStageDocked(rect)) {
+        return;
+      }
+
+      const touch = event.touches[0];
+      const deltaY = touchLastYRef.current - touch.clientY;
+      touchLastYRef.current = touch.clientY;
+      if (Math.abs(deltaY) < 0.5) {
+        return;
+      }
+
+      const owner = resolveInteractionOwner(touch.clientX, rect, 'touch');
+      const deltaDeg = clamp(
+        deltaY * (WHEEL_DEG_MULTIPLIER * 1.4),
+        -MAX_WHEEL_STEP_DEG,
+        MAX_WHEEL_STEP_DEG,
+      );
+
+      if (deltaY > 0) {
+        event.preventDefault();
+        alignStageToViewportTop(rect);
+        onChapterEnterRef.current?.();
+        driveLaneByDelta(owner, deltaDeg);
+        return;
+      }
+
+      const currentTarget =
+        owner === 'nvidia'
+          ? nvidiaTargetDegRef.current
+          : radeonTargetDegRef.current;
+      const currentProxy =
+        owner === 'nvidia'
+          ? nvidiaArcProxyRef.current.deg
+          : radeonArcProxyRef.current.deg;
+
+      if (currentTarget > 0.5 || currentProxy > 0.5) {
+        event.preventDefault();
+        alignStageToViewportTop(rect);
+        onChapterEnterRef.current?.();
+        driveLaneByDelta(owner, deltaDeg);
+      }
+    };
+
+    const onTouchEnd = () => {
+      touchLastYRef.current = null;
+    };
+
+    stageEl.addEventListener('wheel', onWheel, { passive: false });
+    stageEl.addEventListener('touchstart', onTouchStart, { passive: true });
+    stageEl.addEventListener('touchmove', onTouchMove, { passive: false });
+    stageEl.addEventListener('touchend', onTouchEnd, { passive: true });
+
+    return () => {
+      stageEl.removeEventListener('wheel', onWheel);
+      stageEl.removeEventListener('touchstart', onTouchStart);
+      stageEl.removeEventListener('touchmove', onTouchMove);
+      stageEl.removeEventListener('touchend', onTouchEnd);
+    };
+  }, [claimOwnership, driveLaneByDelta, isAdaptiveMode, reducedMotion]);
 
   const selectLaneYear = useCallback(
     (
@@ -437,8 +547,16 @@ export function ChapterThreeDualCircular({
           ? NVIDIA_TIMELINE_LANE.stations
           : RADEON_TIMELINE_LANE.stations;
       const clampedIdx = Math.max(0, Math.min(stations.length - 1, stationIndex));
+      const targetDeg = clampedIdx * DUAL_YEAR_STEP_DEG;
 
       claimOwnership(vendor, source);
+      onChapterEnterRef.current?.();
+
+      if (vendor === 'nvidia') {
+        nvidiaTargetDegRef.current = targetDeg;
+      } else {
+        radeonTargetDegRef.current = targetDeg;
+      }
 
       const isDesktopPinned =
         window.matchMedia('(min-width: 1024px)').matches &&
@@ -448,29 +566,33 @@ export function ChapterThreeDualCircular({
       if (!isDesktopPinned) {
         if (vendor === 'nvidia') {
           nvidiaIdxRef.current = clampedIdx;
-          nvidiaArcProxyRef.current.deg = clampedIdx * DUAL_YEAR_STEP_DEG;
+          nvidiaArcProxyRef.current.deg = targetDeg;
           setNvidiaActiveIdx(clampedIdx);
         } else {
           radeonIdxRef.current = clampedIdx;
-          radeonArcProxyRef.current.deg = clampedIdx * DUAL_YEAR_STEP_DEG;
+          radeonArcProxyRef.current.deg = targetDeg;
           setRadeonActiveIdx(clampedIdx);
         }
-        evaluateNextChapterUnlock(true);
         return;
       }
 
-      const targetDeg = clampedIdx * DUAL_YEAR_STEP_DEG;
       const stepTween = contextSafe((which: DualTimelineVendor, dest: number) => {
         const proxy =
           which === 'nvidia' ? nvidiaArcProxyRef.current : radeonArcProxyRef.current;
         const syncFn = which === 'nvidia' ? syncNvidiaLaneDom : syncRadeonLaneDom;
+        const quickFn =
+          which === 'nvidia' ? nvidiaQuickToRef.current : radeonQuickToRef.current;
 
-        gsap.killTweensOf(proxy);
-        gsap.to(proxy, {
+        quickFn?.tween?.pause();
+        stepTweenRef.current?.kill();
+        stepTweenRef.current = gsap.to(proxy, {
           deg: dest,
           duration: 0.42,
           ease: 'power2.out',
           onUpdate: syncFn,
+          onComplete: () => {
+            stepTweenRef.current = null;
+          },
         });
       });
 
@@ -479,7 +601,6 @@ export function ChapterThreeDualCircular({
     [
       claimOwnership,
       contextSafe,
-      evaluateNextChapterUnlock,
       reducedMotion,
       syncNvidiaLaneDom,
       syncRadeonLaneDom,
@@ -492,20 +613,38 @@ export function ChapterThreeDualCircular({
     }
   };
 
-  const handleNextChapterClick = useCallback(() => {
-    if (onNavigateNextChapter) {
-      onNavigateNextChapter();
+  const handlePrevChapterClick = useCallback(() => {
+    if (onNavigatePreviousChapterRef.current) {
+      onNavigatePreviousChapterRef.current();
       return;
     }
 
-    const ch04El = document.getElementById('chapter-04-threshold');
-    if (ch04El) {
-      ch04El.scrollIntoView({
+    const ch02El =
+      document.querySelector<HTMLElement>('[data-ch02-opening]') ??
+      document.getElementById('chapter-02-minds-behind');
+    ch02El?.scrollIntoView({
+      behavior: reducedMotion ? 'auto' : 'smooth',
+      block: 'start',
+    });
+  }, [reducedMotion]);
+
+  const handleNextChapterClick = useCallback(() => {
+    setNextChapterUnlocked(true);
+    onNextChapterUnlockRef.current?.();
+
+    if (onNavigateNextChapterRef.current) {
+      onNavigateNextChapterRef.current();
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      const ch04El = document.getElementById('chapter-04-threshold');
+      ch04El?.scrollIntoView({
         behavior: reducedMotion ? 'auto' : 'smooth',
         block: 'start',
       });
-    }
-  }, [onNavigateNextChapter, reducedMotion]);
+    });
+  }, [reducedMotion]);
 
   const nvidiaVisualState = resolveLaneVisualState(
     'nvidia',
@@ -528,40 +667,43 @@ export function ChapterThreeDualCircular({
         ? `ATI / AMD Radeon timeline active: ${rdStation.yearLabel} ${rdStation.productName}`
         : `Dual GPU chronology: NVIDIA ${nvStation.yearLabel}, Radeon ${rdStation.yearLabel}`;
 
-  const renderNextChapterControl = () => {
-    if (!nextChapterUnlocked) {
-      return null;
-    }
-
-    return (
-      <div
-        className={
-          isAdaptiveMode
-            ? styles.nextChapterAdaptiveSlot
-            : styles.nextChapterDesktopSlot
-        }
-        data-ch03-next-wrap
+  const renderChapterNavControls = () => (
+    <nav
+      className={
+        isAdaptiveMode
+          ? styles.chapterNavAdaptiveSlot
+          : styles.chapterNavDesktopSlot
+      }
+      data-ch03-chapter-nav
+      aria-label="Chapter 03 navigation"
+    >
+      <button
+        type="button"
+        className={styles.chapterNavButton}
+        data-ch03-prev-chapter
+        aria-label="Previous Chapter — return to Chapter 02"
+        onClick={handlePrevChapterClick}
       >
-        <button
-          type="button"
-          className={styles.nextChapterButton}
-          data-ch03-next-chapter
-          aria-label="Chapter 04 available — proceed to Next Chapter"
-          onClick={handleNextChapterClick}
-        >
-          <span className={styles.nextChapterAvailability}>
-            CHAPTER 04 · AVAILABLE
-          </span>
-          <span className={styles.nextChapterAction}>
-            <span>NEXT CHAPTER</span>
-            <span className={styles.nextChapterArrow} aria-hidden="true">
-              →
-            </span>
-          </span>
-        </button>
-      </div>
-    );
-  };
+        <span className={styles.chapterNavArrow} aria-hidden="true">
+          ←
+        </span>
+        <span>PREVIOUS CHAPTER</span>
+      </button>
+
+      <button
+        type="button"
+        className={styles.chapterNavButton}
+        data-ch03-next-chapter
+        aria-label="Next Chapter — proceed to Chapter 04"
+        onClick={handleNextChapterClick}
+      >
+        <span>NEXT CHAPTER</span>
+        <span className={styles.chapterNavArrow} aria-hidden="true">
+          →
+        </span>
+      </button>
+    </nav>
+  );
 
   return (
     <div ref={scopeRef} className={styles.chapterRoot} data-chapter="03c">
@@ -569,30 +711,18 @@ export function ChapterThreeDualCircular({
         {liveAnnouncement}
       </div>
 
-      <div
-        ref={thresholdRef}
-        className={styles.thresholdStage}
-        data-ch03c-threshold
-      >
-        <ChapterTransition
-          ref={curtainRef}
-          innerRef={curtainInnerRef}
-          id="ch03-transition"
-          chapterLabel="CHAPTER 03"
-          title="THE EVOLUTION"
-          dataAttr="ch03"
-        />
-      </div>
-
-      {/* Desktop Pinned Opposing Dual Circular Stage (>= 1024px & motion enabled) */}
+      {/* Desktop Opposing Dual Circular Stage (>= 1024px & motion enabled) */}
       <section
         ref={stageRef}
         id="chapter-03-evolution"
+        tabIndex={-1}
         className={styles.desktopStage}
         data-ch03c-stage
         data-active-owner={activeOwner ?? 'none'}
         data-owner-source={ownerSource ?? 'none'}
         data-next-chapter-unlocked={nextChapterUnlocked ? 'true' : 'false'}
+        inert={isExternalTransitionBlocking}
+        aria-hidden={isExternalTransitionBlocking ? true : undefined}
         aria-label="Chapter 03 — NVIDIA and ATI/AMD Radeon Dual Circular GPU Timelines"
         onPointerLeave={releasePointerOwnership}
         onKeyDown={handleStageKeyDown}
@@ -639,7 +769,7 @@ export function ChapterThreeDualCircular({
           onSelectYearIndex={(idx, src) => selectLaneYear('radeon', idx, src)}
         />
 
-        {!isAdaptiveMode ? renderNextChapterControl() : null}
+        {!isAdaptiveMode ? renderChapterNavControls() : null}
       </section>
 
       {/* Tablet / Mobile & Reduced-Motion Unpinned Adaptive Experience */}
@@ -649,6 +779,8 @@ export function ChapterThreeDualCircular({
         data-ch03c-adaptive
         data-active-owner={activeOwner ?? 'none'}
         data-next-chapter-unlocked={nextChapterUnlocked ? 'true' : 'false'}
+        inert={isExternalTransitionBlocking}
+        aria-hidden={isExternalTransitionBlocking ? true : undefined}
         aria-label="Chapter 03 — NVIDIA and ATI/AMD Radeon GPU Chronology"
       >
         <div className={styles.adaptiveGrid}>
@@ -678,7 +810,7 @@ export function ChapterThreeDualCircular({
           />
         </div>
 
-        {isAdaptiveMode ? renderNextChapterControl() : null}
+        {isAdaptiveMode ? renderChapterNavControls() : null}
       </section>
 
       {nextChapterUnlocked ? (

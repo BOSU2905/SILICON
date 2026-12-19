@@ -12,7 +12,6 @@ export function ArchivalPlate({
   plate,
   className,
   frameClassName,
-  hideCaption = false,
 }: ArchivalPlateProps) {
   return (
     <figure
@@ -37,12 +36,6 @@ export function ArchivalPlate({
         />
         <div className={styles.vignette} aria-hidden="true" />
       </div>
-      <figcaption className={styles.metaFooter}>
-        <span className={styles.authenticityLine}>
-          {plate.authenticityLabel} · {plate.creditLine} · {plate.licenseLabel}
-        </span>
-        {!hideCaption ? <span className={styles.caption}>{plate.caption}</span> : null}
-      </figcaption>
     </figure>
   );
 }

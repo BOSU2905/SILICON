@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useOpeningAssetLoader } from '../../hooks/useOpeningAssetLoader';
 import {
   OPENING_TIMING,
@@ -10,6 +10,7 @@ import {
 import type { OpeningSceneId } from '../../types/opening';
 import { ChapterTransition } from '../../components/ChapterTransition';
 import { ChapterTwoMindsBehind } from '../chapterTwo/ChapterTwoMindsBehind';
+import { ChapterThreeDissolveOverlay } from '../chapterThreeDualCircular/ChapterThreeDissolveOverlay';
 import { ChapterThreeDualCircular } from '../chapterThreeDualCircular/ChapterThreeDualCircular';
 import { isChapterUnlocked } from '../navigation/chapterProgression';
 import {
@@ -25,6 +26,7 @@ import styles from './OpeningExperience.module.css';
 export function OpeningExperience() {
   const containerRef = useRef<HTMLDivElement>(null);
   const heroThresholdRef = useRef<HTMLDivElement>(null);
+  const heroWrapRef = useRef<HTMLDivElement>(null);
   const chapterRevealRef = useRef<HTMLElement>(null);
   const chapterRevealInnerRef = useRef<HTMLDivElement>(null);
 
@@ -59,9 +61,27 @@ export function OpeningExperience() {
     bypassLoader ? '04' : (requestedSceneRef.current ?? '01'),
   );
   const [isReducedMotion, setIsReducedMotion] = useState(false);
+  const [isCh01TransitionActive, setIsCh01TransitionActive] = useState(false);
+  const [isCh03TransitionActive, setIsCh03TransitionActive] = useState(false);
+  const [isCh03DissolveActive, setIsCh03DissolveActive] = useState(false);
 
+  const isCh01TransitionActiveRef = useRef<boolean>(false);
   const activeSceneRef = useRef<OpeningSceneId>(activeScene);
   activeSceneRef.current = activeScene;
+
+  const updateCh01TransitionBlocking = useCallback((blocking: boolean) => {
+    if (isCh01TransitionActiveRef.current === blocking) {
+      return;
+    }
+    isCh01TransitionActiveRef.current = blocking;
+    setIsCh01TransitionActive(blocking);
+    if (blocking) {
+      const activeEl = document.activeElement;
+      if (activeEl instanceof HTMLElement && heroWrapRef.current?.contains(activeEl)) {
+        activeEl.blur();
+      }
+    }
+  }, []);
 
   const completeChapterRef = useRef(completeChapter);
   const setActiveChapterRef = useRef(setActiveChapter);
@@ -102,12 +122,7 @@ export function OpeningExperience() {
     const performRestore = () => {
       ScrollTrigger.refresh();
       const targetY = resolveChapterAnchorY(initialTargetChapter);
-      const offsetY =
-        initialTargetChapter === 'ch03' &&
-        ScrollTrigger.getById('ch03c-dual-pin')
-          ? targetY + 8
-          : targetY;
-      window.scrollTo({ top: offsetY, behavior: 'auto' });
+      window.scrollTo({ top: targetY, behavior: 'auto' });
     };
 
     const raf1 = window.requestAnimationFrame(() => {
@@ -391,6 +406,12 @@ export function OpeningExperience() {
             anticipatePin: 1,
             invalidateOnRefresh: true,
             refreshPriority: 2,
+            onLeave: () => {
+              updateCh01TransitionBlocking(false);
+            },
+            onLeaveBack: () => {
+              updateCh01TransitionBlocking(false);
+            },
             onUpdate: (self) => {
               // Prevent Hero-to-Ch01 reveal during SceneLoading or initial Hero lock
               if (activeSceneRef.current !== '04' && initialTargetChapter === 'hero') {
@@ -399,8 +420,13 @@ export function OpeningExperience() {
                 }
                 self.animation?.progress(0);
                 gsap.set(revealOverlay, { xPercent: 100 });
+                updateCh01TransitionBlocking(false);
                 return;
               }
+
+              updateCh01TransitionBlocking(
+                self.isActive && self.progress >= 0.04 && self.progress <= 0.98,
+              );
 
               if (isProgrammaticScrollRef.current) {
                 return;
@@ -633,7 +659,14 @@ export function OpeningExperience() {
           className={styles.heroThresholdStage}
           data-hero-chapter-stage
         >
-          <SceneHero reducedMotion={isReducedMotion} />
+          <div
+            ref={heroWrapRef}
+            style={{ width: '100%', height: '100%' }}
+            inert={isCh01TransitionActive}
+            aria-hidden={isCh01TransitionActive ? true : undefined}
+          >
+            <SceneHero reducedMotion={isReducedMotion} />
+          </div>
 
           <ChapterTransition
             ref={chapterRevealRef}
@@ -641,6 +674,7 @@ export function OpeningExperience() {
             chapterLabel="CHAPTER 01"
             title="THE BEGINNING"
             dataAttr="ch01"
+            isBlocking={isCh01TransitionActive}
           />
         </div>
 
@@ -655,8 +689,15 @@ export function OpeningExperience() {
         {ch02Unlocked ? (
           <ChapterTwoMindsBehind
             reducedMotion={isReducedMotion}
+            initialCh03Unlocked={ch03Unlocked}
+            isTransitioningOut={isCh03TransitionActive || isCh03DissolveActive}
             onChapterEnter={() => setActiveChapter('ch02')}
             onChapterComplete={() => completeChapter('ch02')}
+            onNavigateNextChapter={() => {
+              completeChapter('ch02');
+              setIsCh03TransitionActive(true);
+              setIsCh03DissolveActive(true);
+            }}
           />
         ) : null}
 
@@ -664,14 +705,47 @@ export function OpeningExperience() {
           <ChapterThreeDualCircular
             reducedMotion={isReducedMotion}
             initialNextChapterUnlocked={ch04Unlocked}
+            isExternalTransitionBlocking={isCh03DissolveActive}
             onNextChapterUnlock={() => completeChapter('ch03')}
-            onNavigateNextChapter={() =>
-              navigateToChapter('ch04', isReducedMotion ? 'auto' : 'smooth')
+            onNavigatePreviousChapter={() =>
+              navigateToChapter('ch02', isReducedMotion ? 'auto' : 'smooth')
             }
+            onNavigateNextChapter={() => {
+              completeChapter('ch03');
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => {
+                  ScrollTrigger.refresh();
+                  navigateToChapter('ch04', isReducedMotion ? 'auto' : 'smooth');
+                });
+              });
+            }}
             onChapterEnter={() => setActiveChapter('ch03')}
           />
         ) : null}
       </main>
+
+      <ChapterThreeDissolveOverlay
+        active={isCh03DissolveActive}
+        reducedMotion={isReducedMotion}
+        onBackdropCovered={() => {
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              ScrollTrigger.refresh();
+              navigateToChapter('ch03', 'auto');
+            });
+          });
+        }}
+        onComplete={() => {
+          setIsCh03DissolveActive(false);
+          setIsCh03TransitionActive(false);
+          setActiveChapter('ch03');
+          requestAnimationFrame(() => {
+            document
+              .getElementById('chapter-03-evolution')
+              ?.focus({ preventScroll: true });
+          });
+        }}
+      />
     </div>
   );
 }

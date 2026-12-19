@@ -123,3 +123,33 @@ Modern architectures and Tier 3 3D models show specific licensing gaps. **Initia
 | **GAP-03-07** | **AMD Instinct (`MI300X`, `2023`)** | **`Requires permission`** / **`Missing`** *(only MI50 found under CC BY)* | Request AMD Advancing AI press pack | `HBM3 + 3D chiplet` schematic plate + temporary placeholder notice |
 | **GAP-03-08** | **NVIDIA Blackwell (`B200`, `2024`) & Present Horizon** | **`Requires permission`** *(NVIDIA GTC Press Kit)* | Request NVIDIA GTC 2024 press pack | Darkroom typographical *Present Horizon* plate (zero fake hardware render!) |
 | **GAP-03-09** | **Tier 3 Authentic 3D Hardware Assets (`.glb` / photogrammetry)** | **`Missing`** *(zero verified `.glb` models in workspace)* | Verify licensed/photogrammetry 3D models pre-Ch03 final build | **Interactive 2D macro die + darkroom viewer** (`PRD-PERF-005`; no Three.js yet) |
+
+---
+
+## 4. Task 46 Asset Audit Addendum (`GeForce RTX 3080`)
+
+- **Audited asset:** `public/media/ch03/nv-rtx-3080.webp` (`nv-2020`, GeForce RTX 3080).
+- **Open-license search findings:** Wikimedia Commons (`Category:NVIDIA_GeForce_RTX_3080`) and Openverse contain no clean standalone non-Ti RTX 3080 Founders Edition photo (`Geekerwan` frames compare `RTX 3080 Ti` with `RTX 4080 Super`; Pexels `35569900` inspected visually shows a `GeForce RTX 5080`; Pexels `34552803` is a generic unidentifiable PC build). Official NVIDIA Newsroom / ASUS press kits require written clearance under `HISTORICAL_SOURCE_POLICY.md` §5 and were therefore not used without permission.
+- **Resolution applied (superseded in Task 47 below):** Tightly cropped to remove burned-in text.
+
+---
+
+## 5. Task 47 Verified Asset Additions & Replacements (`GTX 680` & `RTX 3080`)
+
+| Asset File (`public/media/ch03/`) | Product (`nv-*`) | Provenance & Canonical URL | Creator & License | Dimensions | Authenticity & Notes |
+| --- | --- | --- | --- | --- | --- |
+| `nv-gtx-680.webp` | **GeForce GTX 680 (`nv-2012`)** | Openverse / Flickr `6864873920`: `https://www.flickr.com/photos/43266053@N00/6864873920` | `The Master Shake Signal` — **`CC BY-NC-SA 2.0`** *(Conditional NonCommercial notice per `HISTORICAL_SOURCE_POLICY.md` §5; Creative Director clearance note required for commercial deployment)* | `990 × 448` WebP | Authentic **EVGA GeForce GTX 680** reference-blower shroud photo (cropped cleanly to remove background keyboard/desk edge without altering hardware geometry or branding). Wikimedia Commons `File:Assemble_a_Desktop_PC_-_Jan._2013.jpg` contained no isolated GPU card view, and Flickr `All Rights Reserved` photos were excluded. |
+| `nv-rtx-3080-strix-v2.webp` | **GeForce RTX 3080 (`nv-2020`)** | Wikimedia Commons `File:ASUS_ROG_STRIX-RTX3080-O10G-Gundam_20210131.jpg` (`https://commons.wikimedia.org/wiki/File:ASUS_ROG_STRIX-RTX3080-O10G-Gundam_20210131.jpg`) | `Solomon203` — **`CC BY-SA 4.0`** | `1280 × 497` WebP | Re-processed directly from original `2800 × 1575` JPEG (`scale=1280:-1`) with tight shroud crop removing the embedded `"ROG Strix RTX 3080 OC GUNDAM"` caption bar, top rig cables, and bottom mount. Saved under new cache-busting filename `nv-rtx-3080-strix-v2.webp`; stale `nv-rtx-3080.webp` deleted from `public/media/ch03/` (previous stale `dist/media/ch03/nv-rtx-3080.webp` cleared on rebuild). Variant explicitly identified as **ASUS ROG Strix RTX 3080 OC Gundam Edition**. |
+
+---
+
+## 6. Task 48 — RTX 3080 Founders Edition Blocker Audit
+
+- **Goal:** Replace `ASUS ROG Strix RTX 3080 OC Gundam Edition` with a verified standalone **NVIDIA GeForce RTX 3080 Founders Edition** photograph without substituting an RTX 3080 Ti / 3090 or violating licensing rules.
+- **Evaluated Candidates & Licensing Blockers:**
+  1. **Wikimedia Commons (`Category:NVIDIA_Founders_Editions` & `Category:NVIDIA_GeForce_RTX_3080`):** Contains Founders Edition categories only for **RTX 3070 Ti FE**, **RTX 3080 Ti FE**, **RTX 3090 FE**, and **RTX 4090 FE** (`0` standalone non-Ti RTX 3080 Founders Edition files).
+  2. **Geekerwan (`CC BY` Commons frames `13`, `14`, `15`):** Side-by-side comparison frames depict **RTX 3080 Ti** and **RTX 4080 Super**, not a standalone RTX 3080.
+  3. **Flickr (`51887035946` — `GEFORCE RTX 3080`):** Marked **`All Rights Reserved`** via Flickr oEmbed; rejected.
+  4. **Pexels (`35569900` — "GeForce RTX 3080"):** Visually inspected in full; actual printed hardware model reads **`GEFORCE RTX 5080`** (excluded for misidentification).
+  5. **NVIDIA Newsroom Press Imagery:** Proprietary corporate copyright with personal/editorial news-only Terms of Use; prohibited for web bundling without written clearance under [HISTORICAL_SOURCE_POLICY.md](../03-editorial/HISTORICAL_SOURCE_POLICY.md) §5.
+- **Decision Applied (Phase 1 Fallback Policy):** Preserve `/media/ch03/nv-rtx-3080-strix-v2.webp` (`ASUS ROG Strix RTX 3080 OC Gundam Edition`, `Solomon203`, `CC BY-SA 4.0`, `1280×497`) temporarily with exact product/variant identification until written NVIDIA Press clearance or a verified open-license RTX 3080 Founders Edition photograph is secured.

@@ -70,7 +70,12 @@ export const NVIDIA_TIMELINE_LANE: DualLaneConfig = {
       index: 4,
       vendorDisplayName: 'NVIDIA',
       productName: 'GeForce GTX 680',
-      placeholderTag: 'ARCHIVE PENDING · VERIFIED GTX 680 PHOTO REQUIRED',
+      imageSrc: '/media/ch03/nv-gtx-680.webp',
+      imageAlt: 'EVGA NVIDIA GeForce GTX 680 reference-blower graphics card',
+      imageCredit:
+        'EVGA GeForce GTX 680 · Photo: The Master Shake Signal — CC BY-NC-SA 2.0 (cropped)',
+      imageWidth: 990,
+      imageHeight: 448,
     },
     {
       id: 'nv-2017',
@@ -105,11 +110,13 @@ export const NVIDIA_TIMELINE_LANE: DualLaneConfig = {
       index: 7,
       vendorDisplayName: 'NVIDIA',
       productName: 'GeForce RTX 3080',
-      imageSrc: '/media/ch03/nv-rtx-3080.webp',
-      imageAlt: 'ASUS ROG Strix GeForce RTX 3080 graphics card installed in open test rig',
-      imageCredit: 'Photo: Solomon203 — CC BY-SA 4.0',
+      imageSrc: '/media/ch03/nv-rtx-3080-strix-v2.webp',
+      imageAlt:
+        'ASUS ROG Strix GeForce RTX 3080 OC Gundam Edition triple-fan graphics card',
+      imageCredit:
+        'ASUS ROG Strix RTX 3080 OC Gundam Edition · Photo: Solomon203 — CC BY-SA 4.0',
       imageWidth: 1280,
-      imageHeight: 720,
+      imageHeight: 497,
     },
     {
       id: 'nv-2025',

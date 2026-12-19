@@ -4,6 +4,7 @@
   position: relative;
   height: 100%;
   width: 100%;
+  padding-bottom: clamp(3.25rem, 6.2vh, 4.75rem);
   overflow: clip;
   display: flex;
   flex-direction: column;
@@ -247,6 +248,27 @@
   background: var(--ink-primary);
 }
 
+.stationPulseRing {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--ink-primary);
+  transform: translate(-50%, -50%) scale(0.7);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.lanePane[data-vendor='nvidia'] .stationPulseRing {
+  border-color: var(--accent-nvidia);
+}
+
+.lanePane[data-vendor='radeon'] .stationPulseRing {
+  border-color: var(--accent-radeon);
+}
+
 .lanePane[data-vendor='nvidia']:not([data-lane-state='inactive'])
   .stationButton[data-visibility='active']
   .stationDot {
@@ -356,6 +378,44 @@
 
 .transitionStage {
   position: relative;
+}
+
+.radialOriginTrace {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 68px;
+  height: 1px;
+  margin-left: -34px;
+  margin-top: -0.5px;
+  background: linear-gradient(
+    90deg,
+    rgba(229, 231, 235, 0) 0%,
+    rgba(229, 231, 235, 0.55) 55%,
+    rgba(229, 231, 235, 0) 100%
+  );
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+}
+
+.lanePane[data-vendor='nvidia'] .radialOriginTrace {
+  background: linear-gradient(
+    90deg,
+    rgba(118, 185, 0, 0) 0%,
+    rgba(118, 185, 0, 0.6) 55%,
+    rgba(118, 185, 0, 0) 100%
+  );
+}
+
+.lanePane[data-vendor='radeon'] .radialOriginTrace {
+  background: linear-gradient(
+    90deg,
+    rgba(237, 28, 36, 0) 0%,
+    rgba(237, 28, 36, 0.6) 55%,
+    rgba(237, 28, 36, 0) 100%
+  );
 }
 
 .incomingContent {

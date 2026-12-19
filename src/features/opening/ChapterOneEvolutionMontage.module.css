@@ -13,6 +13,10 @@
   will-change: transform;
 }
 
+.entryLayer[inert] {
+  pointer-events: none;
+}
+
 .track {
   display: flex;
   flex-direction: row;

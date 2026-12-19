@@ -181,9 +181,6 @@ export function DualArchivalOpening({
                         →
                       </span>
                     </span>
-                    <span className={styles.creditStamp}>
-                      {panel.visual.creditLine} · {panel.visual.licenseLabel}
-                    </span>
                   </div>
                 </div>
               </div>

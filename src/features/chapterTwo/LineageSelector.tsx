@@ -4,13 +4,11 @@ import styles from './LineageSelector.module.css';
 interface ContextualLineageBarProps {
   readonly activeLineage: LineageId;
   readonly isPinnedDesktop: boolean;
-  readonly onChangePath: () => void;
 }
 
 export function ContextualLineageBar({
   activeLineage,
   isPinnedDesktop,
-  onChangePath,
 }: ContextualLineageBarProps) {
   return (
     <div
@@ -29,15 +27,6 @@ export function ContextualLineageBar({
           {activeLineage === 'nvidia' ? 'NVIDIA' : 'ATI → AMD RADEON'}
         </span>
       </div>
-
-      <button
-        type="button"
-        className={styles.changePathBtn}
-        onClick={onChangePath}
-        data-ch02-change-path
-      >
-        CHANGE PATH
-      </button>
     </div>
   );
 }

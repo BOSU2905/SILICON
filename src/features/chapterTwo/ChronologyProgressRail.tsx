@@ -1,3 +1,4 @@
+import type { RefObject } from 'react';
 import type { LineageId } from '../../types/chapterTwo';
 import styles from './ChronologyProgressRail.module.css';
 
@@ -10,7 +11,7 @@ export interface RailStop {
 interface ChronologyProgressRailProps {
   readonly stops: readonly RailStop[];
   readonly activeIndex: number;
-  readonly progressRatio: number;
+  readonly progressFillRef: RefObject<HTMLDivElement | null>;
   readonly activeLineage: LineageId;
   readonly onSelectStop: (index: number) => void;
 }
@@ -18,12 +19,10 @@ interface ChronologyProgressRailProps {
 export function ChronologyProgressRail({
   stops,
   activeIndex,
-  progressRatio,
+  progressFillRef,
   activeLineage,
   onSelectStop,
 }: ChronologyProgressRailProps) {
-  const clamped = Math.max(0, Math.min(1, progressRatio));
-
   return (
     <nav
       className={styles.rail}
@@ -34,10 +33,11 @@ export function ChronologyProgressRail({
       <div className={styles.trackContainer} aria-hidden="true">
         <div className={styles.baseTrack} />
         <div
+          ref={progressFillRef}
           className={
             activeLineage === 'nvidia' ? styles.fillNvidia : styles.fillRadeon
           }
-          style={{ transform: `scaleX(${clamped})` }}
+          style={{ transform: 'scaleX(0)' }}
         />
       </div>
 

@@ -48,10 +48,6 @@ export function resolveChapterAnchorY(target: ChapterId): number {
   }
 
   if (target === 'ch03') {
-    const pin = ScrollTrigger.getById('ch03c-dual-pin');
-    if (pin && Number.isFinite(pin.start) && pin.start > 0) {
-      return Math.round(pin.start);
-    }
     const adaptiveEl = document.querySelector<HTMLElement>('[data-ch03c-adaptive]');
     if (adaptiveEl && adaptiveEl.getBoundingClientRect().height > 0) {
       return Math.max(0, Math.round(adaptiveEl.getBoundingClientRect().top + window.scrollY));

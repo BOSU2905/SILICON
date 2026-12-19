@@ -248,12 +248,33 @@ export function ChapterOneEvolutionMontage({
 
   const [activeAct, setActiveAct] = useState<EvolutionActId>('act-01');
   const [shouldLoadVideos, setShouldLoadVideos] = useState(false);
+  const [isCh02TransitionActive, setIsCh02TransitionActive] = useState(false);
+  const isCh02TransitionActiveRef = useRef(false);
   const [activeViewerBeat, setActiveViewerBeat] =
     useState<GpuApplicationBeat | null>(null);
   const [modalOrigin, setModalOrigin] = useState<ModalOriginCapture | null>(null);
 
+  const updateCh02TransitionBlocking = useCallback((blocking: boolean) => {
+    if (isCh02TransitionActiveRef.current === blocking) {
+      return;
+    }
+    isCh02TransitionActiveRef.current = blocking;
+    setIsCh02TransitionActive(blocking);
+    if (blocking) {
+      setActiveViewerBeat(null);
+      setModalOrigin(null);
+      const activeEl = document.activeElement;
+      if (activeEl instanceof HTMLElement && entryRef.current?.contains(activeEl)) {
+        activeEl.blur();
+      }
+    }
+  }, []);
+
   const handleOpenViewer = useCallback(
     (beat: GpuApplicationBeat, trigger: HTMLButtonElement) => {
+      if (isCh02TransitionActiveRef.current) {
+        return;
+      }
       lastTriggerRef.current = trigger;
       const panelEl = trigger.closest<HTMLElement>('[data-gpu-domain]');
       const initialRect = panelEl?.getBoundingClientRect() ?? trigger.getBoundingClientRect();
@@ -436,8 +457,17 @@ export function ChapterOneEvolutionMontage({
               onEnterBack: () => {
                 onChapterEnterRef.current?.();
               },
+              onLeave: () => {
+                updateCh02TransitionBlocking(false);
+              },
+              onLeaveBack: () => {
+                updateCh02TransitionBlocking(false);
+              },
               onUpdate: (self) => {
                 const pTrack = Math.min(1, self.progress / Math.max(0.01, horFrac));
+                updateCh02TransitionBlocking(
+                  self.isActive && self.progress >= Math.max(0, horFrac - 0.015),
+                );
                 let nextAct: EvolutionActId = 'act-01';
                 if (pTrack < 0.21) {
                   nextAct = 'act-01';
@@ -681,7 +711,13 @@ export function ChapterOneEvolutionMontage({
           aria-hidden="true"
         />
 
-        <div ref={entryRef} className={styles.entryLayer} data-horizontal-entry>
+        <div
+          ref={entryRef}
+          className={styles.entryLayer}
+          data-horizontal-entry
+          inert={isCh02TransitionActive}
+          aria-hidden={isCh02TransitionActive ? true : undefined}
+        >
           <div ref={trackRef} className={styles.track} data-horizontal-track>
             {/* ACT 01 — EARLY COMPUTING */}
             <article
@@ -697,7 +733,7 @@ export function ChapterOneEvolutionMontage({
                       asset={act01.video}
                       reducedMotion={reducedMotion}
                       shouldLoad={shouldLoadVideos}
-                      externalPause={activeViewerBeat !== null}
+                      externalPause={activeViewerBeat !== null || isCh02TransitionActive}
                       fallbackVisual={renderEraBackdropSvg('act-01')}
                     />
                   ) : (
@@ -711,7 +747,6 @@ export function ChapterOneEvolutionMontage({
                 <p className={styles.actCode}>{act01.actCode}</p>
                 <h2 className={styles.actTitle}>{act01.title}</h2>
                 <p className={styles.actCaption}>{act01.caption}</p>
-                <p className={styles.placeholderTag}>{act01.placeholderTag}</p>
               </div>
             </article>
 
@@ -729,7 +764,7 @@ export function ChapterOneEvolutionMontage({
                       asset={act02.video}
                       reducedMotion={reducedMotion}
                       shouldLoad={shouldLoadVideos}
-                      externalPause={activeViewerBeat !== null}
+                      externalPause={activeViewerBeat !== null || isCh02TransitionActive}
                       fallbackVisual={renderEraBackdropSvg('act-02')}
                     />
                   ) : (
@@ -743,7 +778,6 @@ export function ChapterOneEvolutionMontage({
                 <p className={styles.actCode}>{act02.actCode}</p>
                 <h2 className={styles.actTitle}>{act02.title}</h2>
                 <p className={styles.actCaption}>{act02.caption}</p>
-                <p className={styles.placeholderTag}>{act02.placeholderTag}</p>
               </div>
             </article>
 
@@ -761,7 +795,7 @@ export function ChapterOneEvolutionMontage({
                       asset={act03.video}
                       reducedMotion={reducedMotion}
                       shouldLoad={shouldLoadVideos}
-                      externalPause={activeViewerBeat !== null}
+                      externalPause={activeViewerBeat !== null || isCh02TransitionActive}
                       fallbackVisual={renderEraBackdropSvg('act-03')}
                     />
                   ) : (
@@ -775,7 +809,6 @@ export function ChapterOneEvolutionMontage({
                 <p className={styles.actCode}>{act03.actCode}</p>
                 <h2 className={styles.actTitle}>{act03.title}</h2>
                 <p className={styles.actCaption}>{act03.caption}</p>
-                <p className={styles.placeholderTag}>{act03.placeholderTag}</p>
               </div>
             </article>
 
@@ -823,7 +856,7 @@ export function ChapterOneEvolutionMontage({
                             asset={beat.video}
                             reducedMotion={reducedMotion}
                             shouldLoad={shouldLoadVideos}
-                            externalPause={activeViewerBeat !== null}
+                            externalPause={activeViewerBeat !== null || isCh02TransitionActive}
                             fallbackVisual={renderDomainBeatSvg(beat.id)}
                           />
                         ) : (
@@ -836,7 +869,6 @@ export function ChapterOneEvolutionMontage({
                     <div className={styles.editorialOverlay} data-panel-editorial>
                       <h3 className={styles.domainTitle}>{beat.title}</h3>
                       <p className={styles.actCaption}>{beat.caption}</p>
-                      <p className={styles.placeholderTag}>{beat.placeholderTag}</p>
                     </div>
                     <button
                       type="button"
@@ -878,6 +910,7 @@ export function ChapterOneEvolutionMontage({
           chapterLabel="CHAPTER 02"
           title="THE MINDS BEHIND"
           dataAttr="ch02"
+          isBlocking={isCh02TransitionActive}
         />
       </section>
 
