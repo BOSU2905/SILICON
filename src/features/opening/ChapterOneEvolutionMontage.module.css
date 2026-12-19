@@ -146,7 +146,6 @@
   overflow: hidden;
   contain: strict;
   isolation: isolate;
-  clip-path: inset(0);
   transform: translateZ(0);
   pointer-events: none;
   background-color: inherit;
@@ -179,7 +178,7 @@
 
 /* Distinct era tonal/sharpness signature per visual act */
 .visualEarly {
-  filter: saturate(0) contrast(1.06) brightness(0.84) blur(0.45px);
+  filter: grayscale(1) contrast(1.04) brightness(0.86);
 }
 
 .visualRise3d {
@@ -188,7 +187,7 @@
 
 .visualModern,
 .visualDomain {
-  filter: saturate(1) contrast(1.04) brightness(1);
+  filter: none;
 }
 
 .svgArt {
@@ -226,7 +225,116 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
+  pointer-events: none;
   will-change: transform, opacity;
+}
+
+.domainBeat[data-modal-origin='expanded'] .visualLayer,
+.domainBeat[data-modal-origin='expanded'] .editorialOverlay {
+  opacity: 0.24;
+  transition: opacity 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.domainTrigger {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  appearance: none;
+  margin: 0;
+  padding: clamp(1rem, 2.2vw, 1.55rem);
+  background: transparent;
+  border: 1px solid transparent;
+  cursor: pointer;
+  display: flex;
+  align-items: flex-start;
+  justify-content: flex-end;
+  color: var(--ink-primary);
+  transition:
+    background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.domainTrigger:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--accent-silver);
+}
+
+.inspectCue {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.375rem;
+  height: 2.375rem;
+  color: var(--ink-secondary);
+  background-color: rgba(9, 9, 11, 0.68);
+  border: 1px solid rgba(229, 231, 235, 0.16);
+  transition:
+    color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.16s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.inspectPulseRing {
+  position: absolute;
+  inset: -1px;
+  border: 1px solid rgba(242, 242, 240, 0.38);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.inspectArrowIcon {
+  display: block;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inspectPulseRing {
+    animation: inspectSignalPulse 3.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}
+
+@keyframes inspectSignalPulse {
+  0%,
+  58% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  72% {
+    opacity: 0.42;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.16);
+  }
+}
+
+.domainTrigger:focus-visible .inspectCue {
+  color: var(--ink-primary);
+  border-color: var(--accent-silver);
+  background-color: rgba(18, 19, 22, 0.92);
+}
+
+.domainTrigger:active .inspectCue {
+  transform: translateY(1px) scale(0.97);
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .domainTrigger:hover {
+    background-color: rgba(242, 242, 240, 0.03);
+    border-color: rgba(212, 215, 221, 0.24);
+  }
+
+  .domainTrigger:hover .inspectCue {
+    color: var(--ink-primary);
+    background-color: rgba(18, 19, 22, 0.94);
+    border-color: var(--border-strong);
+  }
+
+  .domainTrigger:hover .inspectArrowIcon {
+    transform: translate(2px, -2px);
+  }
 }
 
 .todayEditorial {
@@ -336,16 +444,12 @@
   height: 100%;
   z-index: 4;
   pointer-events: none;
+  background-image: radial-gradient(rgba(229, 231, 235, 0.32) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
   opacity: 0.14;
   will-change: opacity;
 }
 
-.verticalExitSection {
-  min-height: 28dvh;
-  width: 100%;
-  background-color: var(--bg-void);
-  border-top: 1px solid var(--border-hairline);
-}
 
 @media (max-width: 767px) {
   .track {

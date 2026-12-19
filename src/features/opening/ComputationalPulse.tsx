@@ -84,7 +84,7 @@ export function ComputationalPulse({
     let width = root.clientWidth || 720;
     let height = root.clientHeight || 900;
     let dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    let inView = true;
+    let inView = false;
     let rafId = 0;
     let time = reducedMotion ? 1.6 : 0;
     let smoothedScroll = scrollProgressRef.current ?? 0;

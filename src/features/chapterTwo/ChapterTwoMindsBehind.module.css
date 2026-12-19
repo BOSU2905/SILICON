@@ -1,637 +1,149 @@
-.chapterSection {
+.chapterRoot {
   position: relative;
   width: 100%;
   background-color: var(--bg-void);
-  color: var(--ink-primary);
-  border-top: 1px solid var(--border-hairline);
-  overflow-x: clip;
 }
 
-.innerFrame {
-  width: min(92vw, 108rem);
-  margin-inline: auto;
-  padding-inline: clamp(0.75rem, 2.2vw, 2.75rem);
-}
-
-/* SECTION 01 — TWO BEGINNINGS */
-.beginningsBand {
-  padding-top: clamp(5rem, 11vh, 9rem);
-  padding-bottom: clamp(4.5rem, 9vh, 8rem);
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-.chapterHeaderMeta {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.75rem 1.5rem;
-  padding-bottom: 1rem;
-  border-bottom: 1px solid var(--border-hairline);
-  margin-bottom: clamp(2.5rem, 5vh, 4.25rem);
-}
-
-.chapterKicker {
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.28em;
-  text-transform: uppercase;
-  color: var(--ink-meta);
-}
-
-.chapterSpanMeta {
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
-}
-
-.beginningsGrid {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: clamp(1.5rem, 3vw, 3.5rem);
-  row-gap: 2.5rem;
-  align-items: end;
-}
-
-.beginningsHeroCol {
-  grid-column: 1 / 8;
-}
-
-.sectionCode {
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--ink-meta);
-  margin-bottom: 0.9rem;
-}
-
-.chapterDisplayTitle {
-  font-family: var(--font-display);
-  font-size: clamp(2.6rem, 1.4rem + 4.4vw, 6.25rem);
-  font-weight: 600;
-  line-height: 0.93;
-  letter-spacing: -0.03em;
-  text-transform: uppercase;
-  color: var(--ink-primary);
-}
-
-.beginningsCopyCol {
-  grid-column: 8 / 13;
-}
-
-.leadNarrative {
-  font-family: var(--font-body);
-  font-size: clamp(1rem, 0.92rem + 0.45vw, 1.3125rem);
-  line-height: 1.55;
-  color: var(--ink-primary);
-  margin-bottom: 1.1rem;
-  max-width: 48ch;
-}
-
-.bodyNarrative {
-  font-family: var(--font-body);
-  font-size: clamp(0.9375rem, 0.89rem + 0.22vw, 1.0625rem);
-  line-height: 1.65;
-  color: var(--ink-secondary);
-  max-width: 54ch;
-}
-
-.originRailPair {
-  margin-top: clamp(3rem, 6vh, 4.75rem);
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.5rem, 3vw, 3.5rem);
-  padding-top: clamp(1.75rem, 3.2vh, 2.5rem);
-  border-top: 1px solid var(--border-hairline);
-}
-
-.originRailItem {
-  display: flex;
-  flex-direction: column;
-  gap: 0.45rem;
-  padding-left: 1.15rem;
-}
-
-.originRailNvidia {
-  border-left: 2px solid var(--accent-nvidia);
-}
-
-.originRailAti {
-  border-left: 2px solid var(--accent-radeon);
-}
-
-.originRailYear {
-  font-family: var(--font-display);
-  font-size: clamp(1.65rem, 1.25rem + 1.4vw, 2.6rem);
-  font-weight: 600;
-  line-height: 1;
-  letter-spacing: -0.02em;
-  color: var(--ink-primary);
-}
-
-.originRailLabel {
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-meta);
-}
-
-.originRailDesc {
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  line-height: 1.52;
-  color: var(--ink-secondary);
-  max-width: 44ch;
-}
-
-/* SECTIONS 02 & 03 — ASYMMETRIC LINEAGE SPREADS */
-.lineageSpread {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: clamp(1.5rem, 3vw, 3.75rem);
-  row-gap: 3rem;
-  align-items: start;
-  padding-block: clamp(5rem, 11vh, 9rem);
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-.editorialColLeft {
-  grid-column: 1 / 6;
-  padding-left: clamp(1rem, 2vw, 1.9rem);
-  border-left: 1px solid rgba(118, 185, 0, 0.52);
-}
-
-.visualColRight {
-  grid-column: 6 / 13;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(1.5rem, 3vw, 2.25rem);
-}
-
-.visualColLeft {
-  grid-column: 1 / 8;
-  display: flex;
-  flex-direction: column;
-  gap: clamp(1.5rem, 3vw, 2.25rem);
-}
-
-.editorialColRight {
-  grid-column: 8 / 13;
-  padding-left: clamp(1rem, 2vw, 1.9rem);
-  border-left: 1px solid rgba(237, 28, 36, 0.52);
-}
-
-.lineageYearRow {
-  display: flex;
-  align-items: center;
-  gap: 0.85rem;
-  margin-bottom: 0.65rem;
-}
-
-.lineageTick {
-  display: inline-block;
-  width: 0.45rem;
-  height: 0.45rem;
-  flex: 0 0 auto;
-}
-
-.tickNvidia {
-  background-color: var(--accent-nvidia);
-}
-
-.tickAti {
-  background-color: var(--accent-radeon);
-}
-
-.lineageLocation {
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
-}
-
-.monumentalYear {
-  font-family: var(--font-display);
-  font-size: clamp(3.25rem, 2rem + 4.3vw, 6.25rem);
-  font-weight: 600;
-  line-height: 0.88;
-  letter-spacing: -0.035em;
-  color: var(--ink-primary);
-  margin-bottom: 0.6rem;
-}
-
-.companyName {
-  font-family: var(--font-tech);
-  font-size: clamp(0.875rem, 0.82rem + 0.3vw, 1.125rem);
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--ink-meta);
-  margin-bottom: 1.35rem;
-}
-
-.sectionHeading {
-  font-family: var(--font-display);
-  font-size: clamp(1.5rem, 1.15rem + 1.35vw, 2.5rem);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: var(--ink-primary);
-  margin-bottom: 1.15rem;
-  max-width: 24ch;
-}
-
-.narrativeStack {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  margin-bottom: 2rem;
-}
-
-.incorporationMeta {
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-meta);
-  padding-top: 0.75rem;
-  border-top: 1px solid var(--border-hairline);
-}
-
-/* FOUNDING MINDS LEDGER (Hairline editorial rows, never boxed cards) */
-.blockSubheader {
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.22em;
-  text-transform: uppercase;
-  color: var(--ink-meta);
-  margin-top: 2rem;
-  margin-bottom: 0.85rem;
-}
-
-.founderLedger {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-top: 1px solid var(--border-hairline);
-}
-
-.founderRow {
-  padding-block: 0.95rem;
-  border-bottom: 1px solid var(--border-hairline);
-}
-
-.founderHeader {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 0.35rem 1rem;
-  margin-bottom: 0.3rem;
-}
-
-.founderName {
-  font-family: var(--font-display);
-  font-size: clamp(1.0625rem, 1rem + 0.35vw, 1.3125rem);
-  font-weight: 600;
-  color: var(--ink-primary);
-}
-
-.founderRole {
-  font-family: var(--font-tech);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-meta);
-}
-
-.founderSummary {
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  line-height: 1.5;
-  color: var(--ink-secondary);
-}
-
-.provenanceGapNote {
-  margin-top: 0.85rem;
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  line-height: 1.48;
-  color: var(--ink-meta);
-}
-
-/* MILESTONE CHRONOLOGY RAIL */
-.milestoneList {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-left: 1px solid var(--border-hairline);
-}
-
-.milestoneItem {
-  position: relative;
-  padding-left: 1.1rem;
-  padding-bottom: 1.05rem;
-}
-
-.milestoneItem:last-child {
-  padding-bottom: 0;
-}
-
-.milestoneItem::before {
-  content: '';
+.srLiveAnnouncer {
   position: absolute;
-  left: -3px;
-  top: 0.42rem;
-  width: 5px;
-  height: 5px;
-  background-color: var(--accent-silver);
-}
-
-.milestoneYear {
-  display: inline-block;
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-primary);
-  margin-right: 0.55rem;
-}
-
-.milestoneTitle {
-  display: inline;
-  font-family: var(--font-display);
-  font-size: 1rem;
-  font-weight: 600;
-  color: var(--ink-primary);
-}
-
-.milestoneDetail {
-  margin-top: 0.25rem;
-  font-family: var(--font-body);
-  font-size: 0.875rem;
-  line-height: 1.5;
-  color: var(--ink-secondary);
-}
-
-/* SECONDARY HARDWARE PLATE PAIR */
-.secondaryPlateGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.25rem, 2.4vw, 2rem);
-  align-items: start;
-}
-
-.secondaryStaggered {
-  margin-top: clamp(1.5rem, 3.5vh, 3rem);
-}
-
-/* SECTION 04 — 2006 TURNING POINT & CONVERGENCE */
-.turningPointBand {
-  padding-top: clamp(5rem, 11vh, 9rem);
-  padding-bottom: clamp(4.5rem, 9vh, 7.5rem);
-}
-
-.turningHeader {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: clamp(1.5rem, 3vw, 3.5rem);
-  row-gap: 1.75rem;
-  align-items: end;
-  margin-bottom: clamp(2.5rem, 5vh, 4rem);
-}
-
-.turningTitleCol {
-  grid-column: 1 / 7;
-}
-
-.turningLeadCol {
-  grid-column: 7 / 13;
-}
-
-.convergenceAxisWrap {
-  position: relative;
-  margin-bottom: clamp(2.25rem, 4.5vh, 3.5rem);
-}
-
-.convergenceLabels {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 0.5rem;
-}
-
-.axisEndpoint {
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-meta);
-}
-
-.axisEndpointNvidia {
-  color: var(--ink-secondary);
-}
-
-.axisEndpointAti {
-  color: var(--ink-secondary);
-}
-
-.convergenceSvg {
-  display: block;
-  width: 100%;
-  height: clamp(7.5rem, 12vh, 11.5rem);
-}
-
-.convergenceNodeTag {
-  text-align: center;
-  margin-top: 0.45rem;
-  font-family: var(--font-display);
-  font-size: clamp(1.35rem, 1.1rem + 1vw, 2rem);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--ink-primary);
-}
-
-.branchControls {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 0.75rem;
-  margin-bottom: clamp(2.5rem, 5vh, 3.5rem);
-}
-
-.branchButton {
-  appearance: none;
-  min-height: 2.75rem;
-  padding: 0.55rem 1.15rem;
-  background-color: var(--bg-void);
-  color: var(--ink-secondary);
-  border: 1px solid var(--border-hairline);
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-  transition:
-    color 0.18s ease,
-    border-color 0.18s ease,
-    background-color 0.18s ease;
-}
-
-.branchButton:hover {
-  color: var(--ink-primary);
-  border-color: var(--border-strong);
-}
-
-.branchButtonActiveAll {
-  color: var(--ink-primary);
-  border-color: var(--accent-silver);
-  background-color: var(--surface-elevated);
-}
-
-.branchButtonActiveAti {
-  color: var(--ink-primary);
-  border-color: var(--accent-radeon);
-  background-color: var(--surface-elevated);
-}
-
-.branchButtonActiveNvidia {
-  color: var(--ink-primary);
-  border-color: var(--accent-nvidia);
-  background-color: var(--surface-elevated);
-}
-
-.turningGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(1.75rem, 3.5vw, 3.75rem);
-  align-items: start;
-}
-
-.branchColumn {
-  display: flex;
-  flex-direction: column;
-  gap: 1.35rem;
-  padding-top: 1.35rem;
-  border-top: 1px solid var(--border-hairline);
-  transition: opacity 0.22s ease, border-color 0.22s ease;
-}
-
-.branchDimmed {
-  opacity: 0.62;
-}
-
-.branchFocusedAti {
-  border-top: 2px solid var(--accent-radeon);
-}
-
-.branchFocusedNvidia {
-  border-top: 2px solid var(--accent-nvidia);
-}
-
-.branchDateCode {
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--ink-meta);
-}
-
-.branchHeadline {
-  font-family: var(--font-display);
-  font-size: clamp(1.4rem, 1.1rem + 1.15vw, 2.15rem);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
-  color: var(--ink-primary);
-}
-
-.branchSummary {
-  font-family: var(--font-body);
-  font-size: 1rem;
-  line-height: 1.62;
-  color: var(--ink-secondary);
-}
-
-.branchHeritage {
-  font-family: var(--font-body);
-  font-size: 0.9375rem;
-  line-height: 1.58;
-  color: var(--ink-primary);
-  padding-left: 1rem;
-  border-left: 1px solid var(--border-strong);
-}
-
-.branchFilingNote {
-  font-family: var(--font-tech);
-  font-size: 0.6875rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-  color: var(--ink-meta);
-}
-
-/* CHAPTER 02 EPILOGUE BRIDGE INTO FUTURE CH 03 */
-.chapterBridge {
-  margin-top: clamp(4.5rem, 9vh, 7.5rem);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 1.15rem;
-  text-align: center;
-}
-
-.bridgeLine {
   width: 1px;
-  height: clamp(3rem, 6vh, 4.75rem);
-  background-color: var(--border-strong);
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
-.bridgeText {
-  font-family: var(--font-tech);
-  font-size: 0.75rem;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  color: var(--ink-meta);
+.chronologySection {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  background-color: var(--bg-void);
+  overflow: clip;
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.stageContent {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-origin: center center;
+}
+
+.chronologySection[data-switch-phase='departing'] .stageContent,
+.chronologySection[data-switch-phase='intersection'] .stageContent,
+.chronologySection[data-switch-phase='entering'] .stageContent {
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+.convergenceCurtain {
+  position: fixed;
+  inset: 0;
+  z-index: 58;
+  pointer-events: none;
+  background-color: var(--bg-void);
+  opacity: 0;
+}
+
+.convergenceAxis {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 1px;
+  transform: translateX(-50%);
+  transform-origin: center center;
+  z-index: 62;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(212, 212, 216, 0) 0%,
+    rgba(212, 212, 216, 0.72) 22%,
+    rgba(244, 244, 245, 0.92) 50%,
+    rgba(212, 212, 216, 0.72) 78%,
+    rgba(212, 212, 216, 0) 100%
+  );
+  opacity: 0;
+}
+
+.intersectionOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: var(--bg-void);
+  overflow-x: clip;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  transform-origin: center center;
+}
+
+.horizontalTrack {
+  display: flex;
+  flex-direction: row;
+  width: 300%;
+  height: 100%;
+  will-change: transform;
+}
+
+.stationSlot {
+  flex: 0 0 calc(100% / 3);
+  width: calc(100% / 3);
+  height: 100%;
+  overflow: clip;
+  border-right: 1px solid var(--border-hairline);
+  min-width: 0;
+}
+
+.stationSlot:last-child {
+  border-right: none;
+}
+
+.stationDepth {
+  width: 100%;
+  height: 100%;
 }
 
 @media (max-width: 1023px) {
-  .beginningsHeroCol,
-  .beginningsCopyCol,
-  .editorialColLeft,
-  .visualColRight,
-  .visualColLeft,
-  .editorialColRight,
-  .turningTitleCol,
-  .turningLeadCol {
-    grid-column: 1 / -1;
+  .chronologySection {
+    height: auto;
+    overflow: visible;
   }
 
-  .editorialColRight {
-    order: -1;
+  .horizontalTrack {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
   }
 
-  .secondaryStaggered {
-    margin-top: 0;
-  }
-
-  .turningGrid {
-    grid-template-columns: 1fr;
+  .stationSlot {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    border-right: none;
   }
 }
 
-@media (max-width: 767px) {
-  .originRailPair,
-  .secondaryPlateGrid {
-    grid-template-columns: 1fr;
+@media (prefers-reduced-motion: reduce) {
+  .chronologySection {
+    height: auto;
+    overflow: visible;
   }
 
-  .lineageSpread {
-    padding-block: 3.75rem;
+  .horizontalTrack {
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+  }
+
+  .stationSlot {
+    flex: 0 0 auto;
+    width: 100%;
+    height: auto;
+    overflow: visible;
+    border-right: none;
   }
 }

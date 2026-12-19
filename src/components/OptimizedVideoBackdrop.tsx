@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { useCallback, useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import type { VideoAssetSpec } from '../types/opening';
 import styles from './OptimizedVideoBackdrop.module.css';
 
@@ -6,24 +6,60 @@ interface OptimizedVideoBackdropProps {
   readonly asset: VideoAssetSpec;
   readonly reducedMotion: boolean;
   readonly shouldLoad: boolean;
+  readonly externalPause?: boolean;
   readonly className?: string;
   readonly fallbackVisual: ReactNode;
 }
 
 type MediaMode = 'deferred' | 'video' | 'poster' | 'fallback';
 
-const PAUSE_DEBOUNCE_MS = 180;
+const PAUSE_DEBOUNCE_MS = 85;
 const PLAY_RETRY_DELAY_MS = 220;
-const MAX_PLAY_RETRIES = 3;
-const STALL_CHECK_INTERVAL_MS = 500;
+const MAX_PLAY_RETRIES = 2;
+const STALL_CHECK_INTERVAL_MS = 750;
+const MAX_CONCURRENT_PLAYING = 2;
+
+interface CoordinatorEntry {
+  wantPlay: boolean;
+  ratio: number;
+  centerDistPx: number;
+  setGranted: (granted: boolean) => void;
+}
+
+const playbackRegistry = new Map<string, CoordinatorEntry>();
+
+function reconcileActivePlayback() {
+  const candidates: Array<{ id: string; entry: CoordinatorEntry }> = [];
+  for (const [id, entry] of playbackRegistry) {
+    if (entry.wantPlay) {
+      candidates.push({ id, entry });
+    } else {
+      entry.setGranted(false);
+    }
+  }
+
+  candidates.sort((a, b) => {
+    const ratioDiff = b.entry.ratio - a.entry.ratio;
+    if (Math.abs(ratioDiff) > 0.14) {
+      return ratioDiff;
+    }
+    return a.entry.centerDistPx - b.entry.centerDistPx;
+  });
+
+  candidates.forEach(({ entry }, rank) => {
+    entry.setGranted(rank < MAX_CONCURRENT_PLAYING);
+  });
+}
 
 export function OptimizedVideoBackdrop({
   asset,
   reducedMotion,
   shouldLoad,
+  externalPause = false,
   className,
   fallbackVisual,
 }: OptimizedVideoBackdropProps) {
+  const instanceId = useId();
   const containerRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
 
@@ -32,11 +68,10 @@ export function OptimizedVideoBackdrop({
   const pauseTimerRef = useRef<number | null>(null);
   const retryTimerRef = useRef<number | null>(null);
   const retryCountRef = useRef(0);
-  const lastSampleTimeRef = useRef<number | null>(null);
-  const stagnantTicksRef = useRef(0);
 
   const [inProximity, setInProximity] = useState(false);
   const [inViewport, setInViewport] = useState(false);
+  const [coordinatorGranted, setCoordinatorGranted] = useState(false);
   const [mode, setMode] = useState<MediaMode>('deferred');
   const [isPlaying, setIsPlaying] = useState(false);
 
@@ -56,7 +91,7 @@ export function OptimizedVideoBackdrop({
 
   const requestPlay = useCallback(() => {
     const video = videoRef.current;
-    if (!video || !desiredPlayingRef.current || reducedMotion) {
+    if (!video || !desiredPlayingRef.current || reducedMotion || externalPause) {
       return;
     }
     clearRetryTimer();
@@ -109,7 +144,7 @@ export function OptimizedVideoBackdrop({
     } else {
       setIsPlaying(!video.paused);
     }
-  }, [clearRetryTimer, reducedMotion]);
+  }, [clearRetryTimer, externalPause, reducedMotion]);
 
   const requestPause = useCallback(() => {
     clearRetryTimer();
@@ -135,7 +170,7 @@ export function OptimizedVideoBackdrop({
     setIsPlaying(false);
   }, [clearRetryTimer]);
 
-  // Horizontal lookahead without triggering below-the-fold fetches while hero is at scrollY=0
+  // Horizontal lookahead without triggering below-the-fold fetches while Hero is at scrollY=0
   useEffect(() => {
     const el = containerRef.current;
     if (!el || !shouldLoad) {
@@ -150,7 +185,7 @@ export function OptimizedVideoBackdrop({
           proximityObserver.disconnect();
         }
       },
-      { rootMargin: '80px 760px 80px 760px', threshold: 0.01 },
+      { rootMargin: '80px 560px 80px 560px', threshold: 0.01 },
     );
 
     proximityObserver.observe(el);
@@ -166,7 +201,29 @@ export function OptimizedVideoBackdrop({
     }
   }, [shouldLoad, inProximity, mode]);
 
-  // Active viewport visibility observer with horizontal cushion & asymmetric debounced pause
+  // Register with concurrency coordinator so at most MAX_CONCURRENT_PLAYING streams decode together
+  useEffect(() => {
+    if (mode !== 'video') {
+      playbackRegistry.delete(instanceId);
+      setCoordinatorGranted(false);
+      return;
+    }
+
+    playbackRegistry.set(instanceId, {
+      wantPlay: inViewport && !reducedMotion && !externalPause,
+      ratio: 0,
+      centerDistPx: Number.POSITIVE_INFINITY,
+      setGranted: setCoordinatorGranted,
+    });
+    reconcileActivePlayback();
+
+    return () => {
+      playbackRegistry.delete(instanceId);
+      reconcileActivePlayback();
+    };
+  }, [externalPause, inViewport, instanceId, mode, reducedMotion]);
+
+  // Tight viewport visibility observer with multi-threshold coverage scoring
   useEffect(() => {
     const el = containerRef.current;
     if (!el || mode !== 'video') {
@@ -176,18 +233,39 @@ export function OptimizedVideoBackdrop({
     const viewObserver = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        const visible = Boolean(entry?.isIntersecting);
+        if (!entry) {
+          return;
+        }
+        const rect = entry.boundingClientRect;
+        const vw = window.innerWidth || 1920;
+        const centerDistPx = Math.abs(rect.left + rect.width * 0.5 - vw * 0.5);
+        const visible = entry.isIntersecting;
+
+        const reg = playbackRegistry.get(instanceId);
+        if (reg) {
+          reg.ratio = entry.intersectionRatio;
+          reg.centerDistPx = centerDistPx;
+          reg.wantPlay = visible && !reducedMotion && !externalPause;
+        }
+
         if (visible) {
           clearPauseTimer();
           setInViewport(true);
+          reconcileActivePlayback();
         } else {
           clearPauseTimer();
           pauseTimerRef.current = window.setTimeout(() => {
+            const stale = playbackRegistry.get(instanceId);
+            if (stale) {
+              stale.wantPlay = false;
+              stale.ratio = 0;
+            }
             setInViewport(false);
+            reconcileActivePlayback();
           }, PAUSE_DEBOUNCE_MS);
         }
       },
-      { rootMargin: '0px 120px 0px 120px', threshold: 0.01 },
+      { rootMargin: '0px 16px 0px 16px', threshold: [0, 0.15, 0.4, 0.7, 1] },
     );
 
     viewObserver.observe(el);
@@ -195,9 +273,9 @@ export function OptimizedVideoBackdrop({
       clearPauseTimer();
       viewObserver.disconnect();
     };
-  }, [clearPauseTimer, mode]);
+  }, [clearPauseTimer, externalPause, instanceId, mode, reducedMotion]);
 
-  // Serialized play/pause synchronization & decoder stall recovery during visibility
+  // Synchronized play/pause without forced non-keyframe VP9 seeks
   useEffect(() => {
     const video = videoRef.current;
     if (!video || mode !== 'video') {
@@ -206,17 +284,13 @@ export function OptimizedVideoBackdrop({
       return;
     }
 
-    if (reducedMotion || !inViewport) {
+    if (reducedMotion || !inViewport || !coordinatorGranted || externalPause) {
       desiredPlayingRef.current = false;
-      stagnantTicksRef.current = 0;
-      lastSampleTimeRef.current = null;
       requestPause();
       return;
     }
 
     desiredPlayingRef.current = true;
-    stagnantTicksRef.current = 0;
-    lastSampleTimeRef.current = video.currentTime;
     requestPlay();
 
     const handleResumeIfNeeded = () => {
@@ -241,26 +315,13 @@ export function OptimizedVideoBackdrop({
       if (!desiredPlayingRef.current) {
         return;
       }
-      const prevTime = lastSampleTimeRef.current;
-      const nowTime = video.currentTime;
-      lastSampleTimeRef.current = nowTime;
-
       if (video.paused && video.readyState >= 2) {
         requestPlay();
         return;
       }
-
-      if (prevTime !== null && Math.abs(nowTime - prevTime) < 0.01) {
-        stagnantTicksRef.current += 1;
-        if (stagnantTicksRef.current >= 2 && video.readyState >= 2) {
-          stagnantTicksRef.current = 0;
-          const dur = Number.isFinite(video.duration) && video.duration > 0.1 ? video.duration : 0;
-          const nextTime = dur > 0 && nowTime + 0.08 >= dur ? 0 : nowTime + 0.04;
-          video.currentTime = nextTime;
-          requestPlay();
-        }
-      } else {
-        stagnantTicksRef.current = 0;
+      const dur = video.duration;
+      if (Number.isFinite(dur) && dur > 0.2 && video.currentTime >= dur - 0.08 && !video.paused) {
+        video.currentTime = 0;
       }
     }, STALL_CHECK_INTERVAL_MS);
 
@@ -271,7 +332,16 @@ export function OptimizedVideoBackdrop({
       video.removeEventListener('canplaythrough', handleResumeIfNeeded);
       video.removeEventListener('ended', handleEnded);
     };
-  }, [clearRetryTimer, inViewport, mode, reducedMotion, requestPause, requestPlay]);
+  }, [
+    clearRetryTimer,
+    coordinatorGranted,
+    externalPause,
+    inViewport,
+    mode,
+    reducedMotion,
+    requestPause,
+    requestPlay,
+  ]);
 
   const dataState =
     mode === 'video'
@@ -287,6 +357,7 @@ export function OptimizedVideoBackdrop({
       ref={containerRef}
       className={`${styles.root} ${className ?? ''}`.trim()}
       data-video-state={dataState}
+      data-video-active={isPlaying ? 'true' : 'false'}
       data-asset-class={asset.authenticityClass}
       aria-hidden="true"
     >
@@ -299,14 +370,13 @@ export function OptimizedVideoBackdrop({
           width={asset.width}
           height={asset.height}
           poster={asset.posterSrc}
-          preload={reducedMotion ? 'none' : 'auto'}
+          preload={reducedMotion ? 'none' : inViewport ? 'auto' : 'metadata'}
           muted
           loop
           playsInline
           data-chapter-video
           onPlaying={() => {
             retryCountRef.current = 0;
-            stagnantTicksRef.current = 0;
             setIsPlaying(true);
           }}
           onPlay={() => setIsPlaying(true)}

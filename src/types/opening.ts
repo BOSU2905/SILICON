@@ -54,6 +54,7 @@ export interface GpuApplicationBeat {
   readonly indexLabel: string;
   readonly title: string;
   readonly caption: string;
+  readonly viewerExplanation: string;
   readonly placeholderTag: string;
   readonly authenticityClass: MediaAuthenticityClass;
   readonly video?: VideoAssetSpec;

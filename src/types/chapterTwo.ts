@@ -1,6 +1,16 @@
 import type { MediaAuthenticityClass } from './opening';
 
-export type ChapterTwoLineage = 'nvidia' | 'ati' | 'convergence';
+export type LineageId = 'nvidia' | 'ati';
+
+export type MilestoneLayout =
+  | 'editorial-left-visual-right'
+  | 'visual-left-editorial-right'
+  | 'schematic-hero';
+
+export type SchematicKind =
+  | 'nv20-programmable-shaders'
+  | 'ati-mach-2d-coprocessor'
+  | 'nv-g80-unified-cuda';
 
 export type EpistemicTag =
   | 'verified-fact'
@@ -8,13 +18,14 @@ export type EpistemicTag =
   | 'technical-interpretation'
   | 'editorial-interpretation';
 
-export interface ChapterTwoImageAsset {
+export interface ChapterTwoPlateAsset {
   readonly id: string;
   readonly src: string;
   readonly alt: string;
   readonly width: number;
   readonly height: number;
   readonly aspectRatio: string;
+  readonly objectPosition?: string;
   readonly caption: string;
   readonly authenticityClass: MediaAuthenticityClass;
   readonly authenticityLabel: string;
@@ -23,7 +34,16 @@ export interface ChapterTwoImageAsset {
   readonly sourceUrl: string;
 }
 
-export interface FounderEntry {
+export interface CompanySelectionPanelData {
+  readonly id: LineageId;
+  readonly companyName: string;
+  readonly foundedLabel: string;
+  readonly location: string;
+  readonly foundersSummary: string;
+  readonly visual: ChapterTwoPlateAsset;
+}
+
+export interface FounderRecord {
   readonly name: string;
   readonly legalOrEditorialNote?: string;
   readonly role: string;
@@ -31,37 +51,80 @@ export interface FounderEntry {
   readonly epistemicTag: EpistemicTag;
 }
 
-export interface ChronologyMilestone {
+export interface CorporateFilingNote {
+  readonly identifier: string;
+  readonly issuer: string;
+  readonly accessionOrDate: string;
+  readonly summary: string;
+  readonly url: string;
+}
+
+export interface ArchivalGapRecord {
+  readonly id: string;
+  readonly subject: string;
+  readonly resolutionNote: string;
+}
+
+export interface ChronologyStation {
+  readonly id: string;
+  readonly stationIndex: number;
   readonly year: string;
-  readonly title: string;
-  readonly detail: string;
+  readonly headline: string;
+  readonly whatHappened: string;
+  readonly whyItMattered: string;
+  readonly foundersLine?: string;
+  readonly distinctionNote?: string;
+  readonly layout: MilestoneLayout;
+  readonly plate?: ChapterTwoPlateAsset;
+  readonly schematic?: SchematicKind;
+  readonly schematicTitle?: string;
+  readonly schematicCaption?: string;
+  readonly isFinalStation?: boolean;
+  readonly dossierFocusNote: string;
   readonly epistemicTag: EpistemicTag;
 }
 
-export interface LineageSectionData {
-  readonly id: 'nvidia' | 'ati';
-  readonly sectionCode: string;
-  readonly lineage: ChapterTwoLineage;
-  readonly yearAnchor: string;
-  readonly locationLine: string;
-  readonly incorporationNote: string;
-  readonly title: string;
-  readonly thesis: string;
-  readonly narrativeParagraphs: readonly string[];
-  readonly founders: readonly FounderEntry[];
+export interface LineageDataset {
+  readonly id: LineageId;
+  readonly displayName: string;
+  readonly shortName: string;
+  readonly startYear: string;
+  readonly spanLabel: string;
+  readonly location: string;
+  readonly selectionSummary: string;
+  readonly selectionVisual: ChapterTwoPlateAsset;
+  readonly incorporationSummary: string;
+  readonly founders: readonly FounderRecord[];
+  readonly filings: readonly CorporateFilingNote[];
+  readonly discrepancyNotes: readonly string[];
   readonly portraitGapNote: string;
-  readonly milestones: readonly ChronologyMilestone[];
-  readonly primaryPlate: ChapterTwoImageAsset;
-  readonly secondaryPlates: readonly ChapterTwoImageAsset[];
+  readonly gapIds: readonly ArchivalGapRecord[];
+  readonly stations: readonly [
+    ChronologyStation,
+    ChronologyStation,
+    ChronologyStation,
+  ];
 }
 
-export interface TurningPointBranch {
-  readonly id: 'amd-ati' | 'nvidia-compute';
-  readonly label: string;
-  readonly dateCode: string;
+export interface ConvergenceDevelopment {
+  readonly id: 'amd-ati' | 'nvidia-g80-cuda';
+  readonly lineageAccent: LineageId;
+  readonly dateStamp: string;
+  readonly categoryTag: string;
   readonly headline: string;
-  readonly summary: string;
-  readonly heritageOutcome: string;
-  readonly primaryFilingNote: string;
-  readonly plate: ChapterTwoImageAsset;
+  readonly whatChanged: string;
+  readonly whyItMattered: string;
+  readonly continuityNote: string;
+  readonly filingNote: string;
+  readonly plate?: ChapterTwoPlateAsset;
+  readonly schematic?: SchematicKind;
+  readonly schematicTitle?: string;
+  readonly schematicCaption?: string;
+  readonly dossierDeepNote: string;
+}
+
+export interface DossierContextTarget {
+  readonly lineageId: LineageId;
+  readonly stationId: string;
+  readonly convergenceId?: 'amd-ati' | 'nvidia-g80-cuda';
 }

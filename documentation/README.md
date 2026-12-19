@@ -1,8 +1,8 @@
 # SILICON Documentation Index
 
 - **Status:** APPROVED
-- **Version:** 1.8
-- **Source:** Synchronized with `MASTER_PROJECT_INSTRUCTION.md` v1.2, `AGENT_GOVERNANCE_AND_WORKFLOW.md` v1.2 (Task 11.2), approved governance (`00-governance/`), approved Layer 2 (`01-product/` v1.0), formalized Layer 4 (`02-design/` & `03-editorial/` v1.0, Task 09), formalized Layer 5 (`04-architecture/ENVIRONMENT_STRATEGY.md` & `04-architecture/TECHNICAL_ARCHITECTURE.md` `APPROVED v1.0`, Task 11.2), Task 07 non-normative research (`research/design-research/`), and placement of `03-editorial/HISTORICAL_SOURCE_POLICY.md` (`PLANNED — NOT YET CREATED`)
+- **Version:** 1.9
+- **Source:** Synchronized with `MASTER_PROJECT_INSTRUCTION.md` v1.2, `AGENT_GOVERNANCE_AND_WORKFLOW.md` v1.2 (Task 11.2), approved governance (`00-governance/`), approved Layer 2 (`01-product/` v1.0), formalized Layer 4 (`02-design/` & `03-editorial/` v1.0, Task 09), formalized Layer 5 (`04-architecture/ENVIRONMENT_STRATEGY.md` `APPROVED v1.2` & `04-architecture/TECHNICAL_ARCHITECTURE.md` `APPROVED v1.0`), Task 07 non-normative research (`research/design-research/`), and placement of `03-editorial/HISTORICAL_SOURCE_POLICY.md` (`PLANNED — NOT YET CREATED`)
 - **Phase:** Foundation & Layer 5 Architecture Approved — Pre-Prototype & Pre-Research Readiness
 
 ## Revision History
@@ -12,6 +12,7 @@
 - **v1.6:** Registered `04-architecture/ENVIRONMENT_STRATEGY.md` (`PROPOSED v0.1`, Task 10).
 - **v1.7:** Registered `04-architecture/TECHNICAL_ARCHITECTURE.md` (`PROPOSED v0.1`, Task 11).
 - **v1.8:** Promoted Layer 5 (`04-architecture/ENVIRONMENT_STRATEGY.md` and `04-architecture/TECHNICAL_ARCHITECTURE.md`) to `APPROVED v1.0` and synchronized `AGENT_GOVERNANCE_AND_WORKFLOW.md` to `v1.2` (Task 11.2).
+- **v1.9:** Updated `04-architecture/ENVIRONMENT_STRATEGY.md` to `v1.2` reflecting post-Task 45 consolidation (`c:\SILICON` sole active workspace, `c:\SILICON-experiment` preserved read-only).
 
 ---
 
@@ -73,7 +74,7 @@ Documents are organized into six responsibility layers synchronized with [00-gov
      - `03-editorial/HISTORICAL_SOURCE_POLICY.md` *(PLANNED — NOT YET CREATED; required prerequisite prior to historical research & asset curation)*
 5. **Technical Architecture**
    - [04-architecture/TECHNICAL_ARCHITECTURE.md](./04-architecture/TECHNICAL_ARCHITECTURE.md) *(APPROVED v1.0)*
-   - [04-architecture/ENVIRONMENT_STRATEGY.md](./04-architecture/ENVIRONMENT_STRATEGY.md) *(APPROVED v1.0)*
+   - [04-architecture/ENVIRONMENT_STRATEGY.md](./04-architecture/ENVIRONMENT_STRATEGY.md) *(APPROVED v1.2)*
 6. **Validation**
    - `05-validation/PRODUCT_UNDERSTANDING_TEST.md`
 
@@ -136,7 +137,7 @@ documentation/
 
 | Path | Document Status | Version | Layer | Notes |
 | --- | --- | --- | --- | --- |
-| [README.md](./README.md) | `APPROVED` | `1.8` | Index | Central documentation index & registry |
+| [README.md](./README.md) | `APPROVED` | `1.9` | Index | Central documentation index & registry |
 | [00-governance/MASTER_PROJECT_INSTRUCTION.md](./00-governance/MASTER_PROJECT_INSTRUCTION.md) | `APPROVED` | `1.2` | Layer 1 | Overarching Creative Director master instruction (reconciled §13) |
 | [00-governance/AGENT_GOVERNANCE_AND_WORKFLOW.md](./00-governance/AGENT_GOVERNANCE_AND_WORKFLOW.md) | `APPROVED` | `1.2` | Layer 3 | Authority model, workflow gates, isolation & maintenance |
 | [00-governance/MODEL_ALLOCATION_AND_ROUTING.md](./00-governance/MODEL_ALLOCATION_AND_ROUTING.md) | `APPROVED` | `1.0` | Layer 3 | Neon/Hydrogen default & gated specialist escalation |
@@ -158,7 +159,7 @@ documentation/
 | [03-editorial/CHAPTER_CONTENT_FRAMEWORK.md](./03-editorial/CHAPTER_CONTENT_FRAMEWORK.md) | `APPROVED` | `1.0` | Layer 4B | Approved five-chapter narrative framework, Ch 03 Tier 1–3 structure & research gates (`OD-011`) |
 | `03-editorial/HISTORICAL_SOURCE_POLICY.md` | — | — | Layer 4B | **PLANNED — NOT YET CREATED** *(required before historical research & asset curation: source/spec verification, hardware authenticity, archival provenance, licensing/usage rights, AI imagery restrictions, citations & verified-vs-unresolved claim boundaries)* |
 | [04-architecture/TECHNICAL_ARCHITECTURE.md](./04-architecture/TECHNICAL_ARCHITECTURE.md) | `APPROVED` | `1.0` | Layer 5 | Approved stack evaluation, React app & data architecture, GSAP/scroll, selective 3D, media, perf/a11y & fallbacks *(does not authorize installs/coding)* |
-| [04-architecture/ENVIRONMENT_STRATEGY.md](./04-architecture/ENVIRONMENT_STRATEGY.md) | `APPROVED` | `1.0` | Layer 5 | Approved environment audit, dev/build separation, Primary/Experiment isolation, security & workflow *(does not authorize installs/coding/worktree)* |
+| [04-architecture/ENVIRONMENT_STRATEGY.md](./04-architecture/ENVIRONMENT_STRATEGY.md) | `APPROVED` | `1.2` | Layer 5 | Approved environment audit, dev/build separation, consolidated Main workflow (`c:\SILICON`) with read-only historical Experiment (`c:\SILICON-experiment`), security & validation |
 | `05-validation/PRODUCT_UNDERSTANDING_TEST.md` | — | — | Layer 6 | Pending Future Task *(Not yet created)* |
 
 > **Registry Note:** Entries marked `—` in `Document Status` represent planned uncreated documents (`PLANNED — NOT YET CREATED`; `—` is not a fifth document status label). `MASTER_PROJECT_INSTRUCTION.md` v1.2 §13, [AGENT_GOVERNANCE_AND_WORKFLOW.md](./00-governance/AGENT_GOVERNANCE_AND_WORKFLOW.md) v1.2 §5, and this registry are synchronized across the active six-layer documentation structure.

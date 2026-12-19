@@ -1,7 +1,7 @@
 # SILICON — Environment Strategy
 
 - **Status:** APPROVED
-- **Version:** 1.1
+- **Version:** 1.2
 - **Layer:** Layer 5 — Technical Architecture (`04-architecture/`)
 - **Source:** Live system environment audit, [MASTER_PROJECT_INSTRUCTION.md](../00-governance/MASTER_PROJECT_INSTRUCTION.md) v1.2, [AGENT_GOVERNANCE_AND_WORKFLOW.md](../00-governance/AGENT_GOVERNANCE_AND_WORKFLOW.md) v1.2, [ANTI_SLOP_RULES.md](../00-governance/ANTI_SLOP_RULES.md), [REPORTING_STANDARD.md](../00-governance/REPORTING_STANDARD.md), [MASTER_PROJECT_CONTEXT.md](../01-product/MASTER_PROJECT_CONTEXT.md) v1.0, [PRD.md](../01-product/PRD.md) v1.0, [DESIGN_SYSTEM.md](../02-design/DESIGN_SYSTEM.md) v1.0, and [EXPERIENCE_SPECIFICATION.md](../02-design/EXPERIENCE_SPECIFICATION.md) v1.0; formalized in Task 11.2
 - **Authority:** Approved under delegated technical governance of Design & Technical Advisor (`ChatGPT`) in Task 11.2. **Important Authority Boundary:** Formal approval of this environment strategy does **not** authorize dependency installation, `package.json` creation, frontend scaffolding, prototype implementation, Git commit/push, or worktree creation (`ENV-014`). The Creative Director / Product Owner retains final authority over product identity, creative direction, narrative, UX/interactions, experience-affecting dependencies, and final product acceptance.
@@ -11,6 +11,7 @@
 - **v0.1:** Initial proposed environment strategy (Task 10) and precision refinements (Task 10.1: strict preview ports `4173`/`4174`, local `npm run typecheck` script, and explicit `ENV-014` worktree baseline deferral).
 - **v1.0:** Formalized Layer 5 Environment Strategy upon Design & Technical Advisor acceptance (Task 11.2); preserved all `CONFIRMED`, `PROPOSED`, and `OPEN` classifications (including `ENV-014`–`ENV-018`) and non-authorization of implementation or package installation.
 - **v1.1:** Synchronized Creative Director viewport priority standard with `1920 × 1080` (Full HD, 16:9) as the primary design and visual validation reference (Task 15), preserving all other approved environment architecture decisions and classifications.
+- **v1.2:** Recorded post-Task 45 workflow consolidation: `c:\SILICON` (`main`) is now the sole active development workspace going forward, while `c:\SILICON-experiment` (`exp/prototype-00`) is preserved read-only for historical reference; no separate prototype workspace is created unless explicitly requested by the Creative Director.
 
 ---
 
@@ -85,10 +86,10 @@ Before starting any dev or preview server, inspect active listeners (`Get-NetTCP
 SILICON mandates strict separation between the approved baseline and unapproved visual exploration:
 
 - **Primary (`c:\SILICON`, `main` branch):** Holds only documentation and implementation explicitly accepted by the Creative Director (Visual-First Workflow Step 9 -> Step 10). Agents must never overwrite Primary with unreviewed prototype code.
-- **Isolated Experiment Workspace (`PROPOSED` mechanism):**
-  - **Preferred Mechanism (`git worktree`):** Create a sibling worktree outside Primary (for example, `c:\SILICON-experiment` on branch `exp/<scope>`, e.g., `exp/prototype-00-opening`) running its own `node_modules` install and dev server on `localhost:5174`. A Git worktree isolates source files, build caches (`.vite/`, `dist/`), and localhost ports while letting Primary and Experiment run side-by-side in separate browser tabs for visual comparison.
-  - **Prerequisite Constraint (`OPEN` — `ENV-014`):** On the current repository, `README.md` (`M`) and `documentation/` (`??`) remain uncommitted on `main` (`c9cf25d`). No baseline commit, Git commit, or push is currently authorized; existing uncommitted changes must never be discarded, overwritten, or stashed, and no worktree may be created yet. Implementing the Experiment `git worktree` remains deferred until the repository has a safe, explicitly authorized baseline — without inventing an alternative workspace mechanism or silently changing the approved isolation strategy.
-  - **No Automatic Merge (`MANDATORY`):** Experiment branches and directories never merge into `main` automatically. Promotion into Primary requires explicit Step 9 Creative Director acceptance followed by controlled integration.
+- **Isolated Experiment Workspace (`HISTORICAL REFERENCE / READ-ONLY POST-TASK 45`):**
+  - **Historical Isolation Mechanism (`git worktree`):** During exploratory prototyping (Tasks 13–44), `c:\SILICON-experiment` on branch `exp/prototype-00` isolated unapproved experiments on `localhost:5174`.
+  - **Consolidated Active Workflow (Task 45):** Following complete migration and consolidation into `c:\SILICON` (`main`), `c:\SILICON` is now the **sole active development workspace** for all future tasks. `c:\SILICON-experiment` is retained strictly as a read-only historical reference workspace (not deleted). Do **not** create another prototype worktree or experimental directory unless explicitly requested by the Creative Director.
+  - **No Automatic Merge (`MANDATORY`):** Historical Experiment branches never merge into `main` automatically; any selective historical reference remains subject to Creative Director review.
 
 ### 3.2 Directory, Asset, Documentation & Artifact Rules
 

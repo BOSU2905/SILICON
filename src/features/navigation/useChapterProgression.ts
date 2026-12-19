@@ -36,6 +36,7 @@ export function resolveChapterAnchorY(target: ChapterId): number {
   if (target === 'ch02') {
     const ch01Pin = ScrollTrigger.getById('ch01-horizontal-pin');
     const el =
+      document.querySelector<HTMLElement>('[data-ch02-opening]') ??
       document.getElementById('chapter-02-minds-behind') ??
       document.querySelector<HTMLElement>('[data-chapter="02"]');
     const elTop = el

@@ -15,47 +15,48 @@ interface MicroCell {
 }
 
 function isProtectedHeroTextZone(xNorm: number, yNorm: number): number {
-  // Preserve clear negative space behind oversized bottom-left SILICON title and lower-right description
+  // Preserve legible contrast behind bottom-left SILICON wordmark and lower-right description
   if (yNorm > 0.72 && xNorm < 0.68) {
-    return 0.28;
+    return 0.42;
   }
   if (yNorm > 0.52 && yNorm < 0.75 && xNorm > 0.62) {
-    return 0.35;
+    return 0.5;
   }
   if (xNorm < 0.2 && yNorm < 0.14) {
-    return 0.35;
+    return 0.48;
   }
   return 1;
 }
 
 function buildMicrofield(): readonly MicroCell[] {
   const cells: MicroCell[] = [];
-  const cols = 28;
-  const rows = 16;
+  const cols = 34;
+  const rows = 20;
 
   for (let r = 0; r < rows; r += 1) {
     for (let c = 0; c < cols; c += 1) {
       const seed = (r * 31 + c * 17 + 5) * 0.754877;
       // Sparse deterministic gating forms semiconductor die clusters while keeping generous open space
       const gate = Math.sin(seed * 9.3) * Math.cos(seed * 4.7);
-      if (gate < -0.18) {
+      if (gate < -0.26) {
         continue;
       }
 
-      const xNorm = 0.04 + (c / (cols - 1)) * 0.92 + Math.sin(seed * 3.1) * 0.008;
-      const yNorm = 0.06 + (r / (rows - 1)) * 0.86 + Math.cos(seed * 5.2) * 0.01;
+      const xNorm = 0.03 + (c / (cols - 1)) * 0.94 + Math.sin(seed * 3.1) * 0.01;
+      const yNorm = 0.05 + (r / (rows - 1)) * 0.88 + Math.cos(seed * 5.2) * 0.012;
       const zoneScale = isProtectedHeroTextZone(xNorm, yNorm);
-      if (zoneScale < 0.32 && (c + r) % 2 !== 0) {
+      if (zoneScale < 0.46 && (c + r) % 2 !== 0) {
         continue;
       }
 
+      const mod = (c * 3 + r * 5) % 11;
       cells.push({
         xNorm,
         yNorm,
-        size: (c * 3 + r) % 5 === 0 ? 2.4 : 1.5,
-        depth: 0.4 + ((c + r * 2) % 4) * 0.2,
+        size: mod === 0 ? 3.0 : mod < 5 ? 2.2 : 1.6,
+        depth: 0.38 + ((c + r * 2) % 5) * 0.2,
         phase: seed * 3.4,
-        threshold: (c * 7 + r * 11) % 6 === 0 ? 1 : 0.65,
+        threshold: (c * 7 + r * 11) % 5 === 0 ? 1 : 0.72,
       });
     }
   }
@@ -100,32 +101,40 @@ export function ComputationalMatter({ reducedMotion }: ComputationalMatterProps)
         const attenuation = isProtectedHeroTextZone(cell.xNorm, cell.yNorm);
         const pulse = reducedMotion
           ? 0
-          : Math.sin(time * 0.85 + cell.phase) * 0.05;
+          : Math.sin(time * 0.9 + cell.phase) * 0.065;
+        const driftX = reducedMotion
+          ? 0
+          : Math.sin(time * 0.42 + cell.phase) * 3.5 * cell.depth;
+        const driftY = reducedMotion
+          ? 0
+          : Math.cos(time * 0.34 + cell.phase * 1.25) * 2.5 * cell.depth;
 
         let x =
           cell.xNorm * width +
-          (reducedMotion ? 0 : smoothOffsetX * 12 * cell.depth);
+          driftX +
+          (reducedMotion ? 0 : smoothOffsetX * 18 * cell.depth);
         let y =
           cell.yNorm * height +
-          (reducedMotion ? 0 : smoothOffsetY * 8 * cell.depth);
+          driftY +
+          (reducedMotion ? 0 : smoothOffsetY * 12 * cell.depth);
 
-        let alpha = (0.1 + (cell.depth * 0.11 + pulse) * cell.threshold) * attenuation;
+        let alpha = (0.15 + (cell.depth * 0.16 + pulse) * cell.threshold) * attenuation;
 
         if (!reducedMotion && pointerPxX > -1000) {
           const dx = x - pointerPxX;
           const dy = y - pointerPxY;
           const dist = Math.hypot(dx, dy);
-          const radius = 210;
+          const radius = 240;
           if (dist > 1 && dist < radius) {
             const influence = 1 - dist / radius;
-            const push = influence * influence * 14 * cell.depth;
+            const push = influence * influence * 20 * cell.depth;
             x += (dx / dist) * push;
             y += (dy / dist) * push;
-            alpha = Math.min(0.46, alpha + influence * 0.28 * attenuation);
+            alpha = Math.min(0.62, alpha + influence * 0.34 * attenuation);
           }
         }
 
-        ctx.fillStyle = `rgba(212, 215, 221, ${alpha.toFixed(3)})`;
+        ctx.fillStyle = `rgba(218, 222, 230, ${alpha.toFixed(3)})`;
         ctx.fillRect(Math.round(x), Math.round(y), cell.size, cell.size);
       }
     };
@@ -158,8 +167,8 @@ export function ComputationalMatter({ reducedMotion }: ComputationalMatterProps)
         return;
       }
       time += 0.016;
-      smoothOffsetX += (targetOffsetX - smoothOffsetX) * 0.065;
-      smoothOffsetY += (targetOffsetY - smoothOffsetY) * 0.065;
+      smoothOffsetX += (targetOffsetX - smoothOffsetX) * 0.075;
+      smoothOffsetY += (targetOffsetY - smoothOffsetY) * 0.075;
       renderFrame();
       rafId = window.requestAnimationFrame(tick);
     };

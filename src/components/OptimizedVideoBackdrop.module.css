@@ -5,7 +5,6 @@
   overflow: hidden;
   contain: layout paint style;
   isolation: isolate;
-  clip-path: inset(0);
   background-color: #09090b;
 }
 

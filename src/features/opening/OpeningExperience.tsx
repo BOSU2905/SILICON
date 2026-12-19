@@ -8,6 +8,7 @@ import {
   useGSAP,
 } from '../../motion/gsapSetup';
 import type { OpeningSceneId } from '../../types/opening';
+import { ChapterTransition } from '../../components/ChapterTransition';
 import { ChapterTwoMindsBehind } from '../chapterTwo/ChapterTwoMindsBehind';
 import { ChapterThreeDualCircular } from '../chapterThreeDualCircular/ChapterThreeDualCircular';
 import { isChapterUnlocked } from '../navigation/chapterProgression';
@@ -72,7 +73,7 @@ export function OpeningExperience() {
     bypass: bypassLoader,
   });
 
-  // Deterministic initial scroll posture when restoring or starting at Hero
+  // Deterministic pre-paint initial scroll posture for Hero refresh
   useLayoutEffect(() => {
     if (initialTargetChapter === 'hero') {
       window.scrollTo(0, 0);
@@ -261,9 +262,7 @@ export function OpeningExperience() {
                   revealSt.progress < 0.02
                 ) {
                   revealSt.animation?.progress(0);
-                  if (chapterRevealRef.current) {
-                    gsap.set(chapterRevealRef.current, { xPercent: 100 });
-                  }
+                  gsap.set('[data-chapter-reveal="ch01"]', { xPercent: 100 });
                 }
               },
             });
@@ -364,7 +363,7 @@ export function OpeningExperience() {
         },
       );
 
-      // Restored Desktop Cinematic Chapter Reveal (Hero -> Chapter 01 dark wipe from right to left)
+      // Desktop Cinematic Chapter Reveal + Synchronized Hero Living Depth
       mm.add('(min-width: 768px) and (prefers-reduced-motion: no-preference)', () => {
         const stage = heroThresholdRef.current;
         const revealOverlay = chapterRevealRef.current;
@@ -372,6 +371,11 @@ export function OpeningExperience() {
         if (!stage || !revealOverlay || !revealInner) {
           return;
         }
+
+        const heroTitleDepth = stage.querySelector<HTMLElement>('[data-hero-title-depth]');
+        const heroDescDepth = stage.querySelector<HTMLElement>('[data-hero-desc-depth]');
+        const heroBackdropDepth = stage.querySelector<HTMLElement>('[data-hero-backdrop-depth]');
+        const heroChars = Array.from(stage.querySelectorAll<HTMLElement>('[data-hero-char]'));
 
         gsap.set(revealOverlay, { xPercent: 100 });
         gsap.set(revealInner, { autoAlpha: 0, y: 18, scale: 0.985 });
@@ -388,6 +392,7 @@ export function OpeningExperience() {
             invalidateOnRefresh: true,
             refreshPriority: 2,
             onUpdate: (self) => {
+              // Prevent Hero-to-Ch01 reveal during SceneLoading or initial Hero lock
               if (activeSceneRef.current !== '04' && initialTargetChapter === 'hero') {
                 if (window.scrollY > 0) {
                   window.scrollTo(0, 0);
@@ -401,22 +406,66 @@ export function OpeningExperience() {
                 return;
               }
 
+              // Unlock Chapter 01 once user intentionally progresses into transition wipe
               if (self.progress >= 0.25 && highestUnlockedRef.current === 'hero') {
                 completeChapterRef.current('hero');
               }
 
+              // Wait until Hero trigger is actively intersecting; ignore when scrolled far below
               if (self.isActive && self.progress >= 0.94) {
                 setActiveChapterRef.current('ch01');
-              } else if (
-                self.isActive &&
-                self.progress < 0.5 &&
-                currentChapterRef.current === 'ch01'
-              ) {
+              } else if (self.isActive && self.progress < 0.5 && currentChapterRef.current === 'ch01') {
                 setActiveChapterRef.current('hero', { pushHistory: false });
               }
             },
           },
         });
+
+        if (heroBackdropDepth) {
+          revealTl.to(
+            heroBackdropDepth,
+            { scale: 1.045, y: -18, ease: 'none', duration: 0.58 },
+            0,
+          );
+        }
+
+        if (heroDescDepth) {
+          revealTl.to(
+            heroDescDepth,
+            { y: -38, x: 14, autoAlpha: 0.16, ease: 'none', duration: 0.48 },
+            0,
+          );
+        }
+
+        if (heroTitleDepth) {
+          revealTl.to(
+            heroTitleDepth,
+            {
+              y: -22,
+              x: -28,
+              scale: 0.968,
+              rotateX: 4,
+              autoAlpha: 0.28,
+              transformOrigin: 'left bottom',
+              ease: 'none',
+              duration: 0.56,
+            },
+            0,
+          );
+        }
+
+        if (heroChars.length > 0) {
+          revealTl.to(
+            heroChars,
+            {
+              y: (i: number) => -3 - (i % 3) * 4,
+              x: (i: number) => (i - 3) * 3.5,
+              ease: 'none',
+              duration: 0.54,
+            },
+            0,
+          );
+        }
 
         revealTl
           .to(revealOverlay, { xPercent: 0, ease: 'power2.inOut', duration: 0.56 }, 0)
@@ -444,37 +493,48 @@ export function OpeningExperience() {
         };
       });
 
-      // Mobile unpinned Hero -> Chapter 01 sequential progression tracker
+      // Mobile / reduced-motion subtle depth & unpinned Hero -> Chapter 01 unlock
       mm.add('(max-width: 767px) and (prefers-reduced-motion: no-preference)', () => {
         const stage = heroThresholdRef.current;
         if (!stage) {
           return;
         }
-        const mobileSt = ScrollTrigger.create({
-          id: 'hero-mobile-progression',
-          trigger: stage,
-          start: 'top top',
-          end: 'bottom top',
-          onUpdate: (self) => {
-            if (activeSceneRef.current !== '04' || isProgrammaticScrollRef.current) {
-              return;
-            }
-            if (self.progress >= 0.25 && highestUnlockedRef.current === 'hero') {
-              completeChapterRef.current('hero');
-            }
-            if (self.isActive && self.progress >= 0.85) {
-              setActiveChapterRef.current('ch01');
-            } else if (
-              self.isActive &&
-              self.progress < 0.25 &&
-              currentChapterRef.current === 'ch01'
-            ) {
-              setActiveChapterRef.current('hero', { pushHistory: false });
-            }
+        const heroTitleDepth = stage.querySelector<HTMLElement>('[data-hero-title-depth]');
+        const heroBackdropDepth = stage.querySelector<HTMLElement>('[data-hero-backdrop-depth]');
+
+        const mobileHeroTl = gsap.timeline({
+          scrollTrigger: {
+            id: 'hero-mobile-depth',
+            trigger: stage,
+            start: 'top top',
+            end: 'bottom top',
+            scrub: true,
+            onUpdate: (self) => {
+              if (activeSceneRef.current !== '04' || isProgrammaticScrollRef.current) {
+                return;
+              }
+              if (self.progress >= 0.25 && highestUnlockedRef.current === 'hero') {
+                completeChapterRef.current('hero');
+              }
+              if (self.isActive && self.progress >= 0.85) {
+                setActiveChapterRef.current('ch01');
+              } else if (self.isActive && self.progress < 0.25 && currentChapterRef.current === 'ch01') {
+                setActiveChapterRef.current('hero', { pushHistory: false });
+              }
+            },
           },
         });
+
+        if (heroTitleDepth) {
+          mobileHeroTl.to(heroTitleDepth, { y: -14, scale: 0.985, ease: 'none' }, 0);
+        }
+        if (heroBackdropDepth) {
+          mobileHeroTl.to(heroBackdropDepth, { scale: 1.03, y: -10, ease: 'none' }, 0);
+        }
+
         return () => {
-          mobileSt.kill();
+          mobileHeroTl.scrollTrigger?.kill();
+          mobileHeroTl.kill();
         };
       });
 
@@ -485,7 +545,7 @@ export function OpeningExperience() {
     { scope: containerRef },
   );
 
-  // Reduced-motion unpinned Hero -> Chapter 01 progression listener
+  // Reduced-motion mobile/desktop unpinned Hero -> Chapter 01 unlock via scroll observer
   useEffect(() => {
     if (!isReducedMotion) {
       return;
@@ -575,25 +635,13 @@ export function OpeningExperience() {
         >
           <SceneHero reducedMotion={isReducedMotion} />
 
-          <aside
+          <ChapterTransition
             ref={chapterRevealRef}
-            className={styles.chapterReveal}
-            data-chapter-reveal
-            aria-label="Chapter 01 — The Beginning"
-          >
-            <div
-              ref={chapterRevealInnerRef}
-              className={styles.chapterRevealInner}
-              data-chapter-reveal-inner
-            >
-              <p className={styles.chapterRevealLabel} data-chapter-reveal-label>
-                CHAPTER 01
-              </p>
-              <h2 className={styles.chapterRevealTitle} data-chapter-reveal-title>
-                THE BEGINNING
-              </h2>
-            </div>
-          </aside>
+            innerRef={chapterRevealInnerRef}
+            chapterLabel="CHAPTER 01"
+            title="THE BEGINNING"
+            dataAttr="ch01"
+          />
         </div>
 
         {ch01Unlocked ? (

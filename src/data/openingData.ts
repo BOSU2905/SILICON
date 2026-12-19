@@ -103,6 +103,8 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
     indexLabel: '01',
     title: 'GAMING',
     caption: 'Interactive worlds lit, shaded, and rendered frame by frame.',
+    viewerExplanation:
+      'GPUs calculate real-time lighting, shadow maps, surface shaders, and dense geometry fast enough to redraw responsive interactive worlds many times each second.',
     placeholderTag: 'ELDEN RING · BANDAI NAMCO AMERICA · 2022 · CC-BY 3.0',
     authenticityClass: 'modern-illustrative',
     video: {
@@ -123,6 +125,8 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
     indexLabel: '02',
     title: 'CINEMA',
     caption: 'Feature scale visual effects and digital cinematography.',
+    viewerExplanation:
+      'Visual effects studios distribute complex scene lighting, smoke simulations, reflections, and compositing across parallel GPU hardware to shape photorealistic feature frames.',
     placeholderTag: '(CC) BLENDER FOUNDATION · MANGO.BLENDER.ORG · CC-BY 3.0',
     authenticityClass: 'modern-illustrative',
     video: {
@@ -142,6 +146,8 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
     indexLabel: '03',
     title: 'ENGINEERING',
     caption: 'Aerodynamic flow and structural systems validated visually.',
+    viewerExplanation:
+      'Aerodynamic flow, fluid dynamics, and structural stress models run simultaneously across thousands of cores, allowing engineers to test complex hardware designs before building prototypes.',
     placeholderTag: 'NASA AMES RESEARCH CENTER · 2021 · PUBLIC DOMAIN',
     authenticityClass: 'modern-illustrative',
     video: {
@@ -162,6 +168,8 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
     indexLabel: '04',
     title: 'INTELLIGENCE',
     caption: 'Dense compute clusters training and running neural systems.',
+    viewerExplanation:
+      'Parallel matrix hardware originally built for graphics pixels scaled into accelerated computing clusters capable of training neural models and running fast inference.',
     placeholderTag: 'NASA AMES MODULAR SUPERCOMPUTING · 2019 · PUBLIC DOMAIN',
     authenticityClass: 'modern-illustrative',
     video: {
@@ -182,6 +190,8 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
     indexLabel: '05',
     title: 'SCIENCE',
     caption: 'Astrophysical, molecular, and climate discovery at scale.',
+    viewerExplanation:
+      'Research teams turn high-throughput GPU compute toward modeling stellar physics, molecular behavior, and climate systems that demand continuous large-scale calculation.',
     placeholderTag: 'NASA GODDARD SPACE FLIGHT CENTER · 2018 · PUBLIC DOMAIN',
     authenticityClass: 'modern-illustrative',
     video: {

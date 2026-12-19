@@ -1,8 +1,17 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { ChapterTransition } from '../../components/ChapterTransition';
 import { OptimizedVideoBackdrop } from '../../components/OptimizedVideoBackdrop';
 import { EVOLUTION_ACTS, GPU_APPLICATION_BEATS } from '../../data/openingData';
 import { ScrollTrigger, gsap, useGSAP } from '../../motion/gsapSetup';
-import type { EvolutionActId, GpuApplicationDomainId } from '../../types/opening';
+import type {
+  EvolutionActId,
+  GpuApplicationBeat,
+  GpuApplicationDomainId,
+} from '../../types/opening';
+import {
+  ApplicationMediaModal,
+  type ModalOriginCapture,
+} from './ApplicationMediaModal';
 import { ComputationalPulse } from './ComputationalPulse';
 import styles from './ChapterOneEvolutionMontage.module.css';
 
@@ -224,17 +233,53 @@ export function ChapterOneEvolutionMontage({
   const entryRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const scanlinesRef = useRef<HTMLDivElement>(null);
-  const grainRef = useRef<SVGSVGElement>(null);
+  const grainRef = useRef<HTMLDivElement>(null);
   const exposureRef = useRef<HTMLDivElement>(null);
+  const ch02RevealRef = useRef<HTMLElement>(null);
+  const ch02RevealInnerRef = useRef<HTMLDivElement>(null);
   const todayPulseProgressRef = useRef<number>(0);
-
-  const [activeAct, setActiveAct] = useState<EvolutionActId>('act-01');
-  const [shouldLoadVideos, setShouldLoadVideos] = useState(false);
+  const lastActRef = useRef<EvolutionActId>('act-01');
+  const lastTriggerRef = useRef<HTMLButtonElement | null>(null);
   const completedCh01Ref = useRef<boolean>(false);
   const onChapterEnterRef = useRef(onChapterEnter);
   const onChapterCompleteRef = useRef(onChapterComplete);
   onChapterEnterRef.current = onChapterEnter;
   onChapterCompleteRef.current = onChapterComplete;
+
+  const [activeAct, setActiveAct] = useState<EvolutionActId>('act-01');
+  const [shouldLoadVideos, setShouldLoadVideos] = useState(false);
+  const [activeViewerBeat, setActiveViewerBeat] =
+    useState<GpuApplicationBeat | null>(null);
+  const [modalOrigin, setModalOrigin] = useState<ModalOriginCapture | null>(null);
+
+  const handleOpenViewer = useCallback(
+    (beat: GpuApplicationBeat, trigger: HTMLButtonElement) => {
+      lastTriggerRef.current = trigger;
+      const panelEl = trigger.closest<HTMLElement>('[data-gpu-domain]');
+      const initialRect = panelEl?.getBoundingClientRect() ?? trigger.getBoundingClientRect();
+      const sourceVideo = panelEl?.querySelector<HTMLVideoElement>('[data-chapter-video]');
+      const initialTime =
+        sourceVideo && sourceVideo.readyState >= 2 && Number.isFinite(sourceVideo.currentTime)
+          ? sourceVideo.currentTime
+          : 0;
+
+      setModalOrigin({
+        panelEl,
+        initialRect,
+        initialTime,
+      });
+      setActiveViewerBeat(beat);
+    },
+    [],
+  );
+
+  const handleCloseViewer = useCallback(() => {
+    setActiveViewerBeat(null);
+    setModalOrigin(null);
+    window.requestAnimationFrame(() => {
+      lastTriggerRef.current?.focus({ preventScroll: true });
+    });
+  }, []);
 
   // Strict zero-preload boundary: defer Chapter 01 media while Hero is at scrollY=0 (before pin spacers mount)
   useEffect(() => {
@@ -331,6 +376,19 @@ export function ChapterOneEvolutionMontage({
 
           const getHorizontalDistance = () =>
             Math.max(0, track.scrollWidth - window.innerWidth);
+          const getChapterTwoRevealDistance = () =>
+            Math.round(window.innerHeight * 1.45);
+          const getTotalPinDistance = () =>
+            Math.max(getHorizontalDistance(), window.innerHeight * 0.85) +
+            getChapterTwoRevealDistance();
+
+          const ch02Reveal = ch02RevealRef.current;
+          const ch02RevealInner = ch02RevealInnerRef.current;
+          const horDist = Math.max(getHorizontalDistance(), window.innerHeight * 0.85);
+          const revDist = getChapterTwoRevealDistance();
+          const totalDist = Math.max(1, horDist + revDist);
+          const horFrac = horDist / totalDist;
+          const revDur = 1 - horFrac;
 
           // Single-controller owner 1 (Approach A preserved): soft right-entry glide
           gsap.fromTo(
@@ -350,45 +408,51 @@ export function ChapterOneEvolutionMontage({
             },
           );
 
-          // Deterministic fidelity start values (Act 01 dark, grainy, CRT scanlines)
-          gsap.set(exposure, { opacity: 0.48 });
-          gsap.set(scanlines, { opacity: 0.36 });
-          gsap.set(grain, { opacity: 0.14 });
+          // Deterministic fidelity start values (autoAlpha disables layers past Act 02 cleanly)
+          gsap.set(exposure, { autoAlpha: 0.48 });
+          gsap.set(scanlines, { autoAlpha: 0.36 });
+          gsap.set(grain, { autoAlpha: 0.14 });
 
-          // Single-controller owner 2 (Approach A preserved): numeric scrub 1.25s + Progressive Visual Fidelity
+          if (ch02Reveal && ch02RevealInner) {
+            gsap.set(ch02Reveal, { xPercent: 100 });
+            gsap.set(ch02RevealInner, { autoAlpha: 0, y: 18, scale: 0.985 });
+          }
+
+          // Single-controller owner 2: horizontal montage scrub + unified Chapter 02 wipe curtain
           const pinTl = gsap.timeline({
             scrollTrigger: {
               id: 'ch01-horizontal-pin',
               trigger: section,
               start: 'top top',
-              end: () => `+=${Math.max(getHorizontalDistance(), window.innerHeight * 0.85)}`,
+              end: () => `+=${getTotalPinDistance()}`,
               pin: true,
-              scrub: 1.25,
+              scrub: 0.85,
               anticipatePin: 1,
               invalidateOnRefresh: true,
               refreshPriority: 1,
-              onEnter: (self) => {
-                if (self.isActive) {
-                  onChapterEnterRef.current?.();
-                }
+              onEnter: () => {
+                onChapterEnterRef.current?.();
               },
-              onEnterBack: (self) => {
-                if (self.isActive) {
-                  onChapterEnterRef.current?.();
-                }
+              onEnterBack: () => {
+                onChapterEnterRef.current?.();
               },
               onUpdate: (self) => {
-                const p = self.progress;
-                if (p < 0.21) {
-                  setActiveAct('act-01');
-                } else if (p < 0.45) {
-                  setActiveAct('act-02');
-                } else if (p < 0.7) {
-                  setActiveAct('act-03');
+                const pTrack = Math.min(1, self.progress / Math.max(0.01, horFrac));
+                let nextAct: EvolutionActId = 'act-01';
+                if (pTrack < 0.21) {
+                  nextAct = 'act-01';
+                } else if (pTrack < 0.45) {
+                  nextAct = 'act-02';
+                } else if (pTrack < 0.7) {
+                  nextAct = 'act-03';
                 } else {
-                  setActiveAct('act-04');
+                  nextAct = 'act-04';
                 }
-                if (p >= 0.85 && !completedCh01Ref.current) {
+                if (nextAct !== lastActRef.current) {
+                  lastActRef.current = nextAct;
+                  setActiveAct(nextAct);
+                }
+                if (pTrack >= 0.85 && !completedCh01Ref.current) {
                   completedCh01Ref.current = true;
                   onChapterCompleteRef.current?.();
                 }
@@ -398,17 +462,36 @@ export function ChapterOneEvolutionMontage({
 
           pinTl.to(
             track,
-            { x: () => -getHorizontalDistance(), ease: 'none', duration: 1 },
+            { x: () => -getHorizontalDistance(), ease: 'none', duration: horFrac },
             0,
           );
 
           pinTl
-            .to(exposure, { opacity: 0.2, ease: 'none', duration: 0.24 }, 0.14)
-            .to(exposure, { opacity: 0, ease: 'none', duration: 0.18 }, 0.38)
-            .to(scanlines, { opacity: 0.08, ease: 'none', duration: 0.22 }, 0.18)
-            .to(scanlines, { opacity: 0, ease: 'none', duration: 0.14 }, 0.4)
-            .to(grain, { opacity: 0.045, ease: 'none', duration: 0.22 }, 0.18)
-            .to(grain, { opacity: 0, ease: 'none', duration: 0.14 }, 0.4);
+            .to(exposure, { autoAlpha: 0.2, ease: 'none', duration: horFrac * 0.24 }, horFrac * 0.14)
+            .to(exposure, { autoAlpha: 0, ease: 'none', duration: horFrac * 0.18 }, horFrac * 0.38)
+            .to(scanlines, { autoAlpha: 0.08, ease: 'none', duration: horFrac * 0.22 }, horFrac * 0.18)
+            .to(scanlines, { autoAlpha: 0, ease: 'none', duration: horFrac * 0.14 }, horFrac * 0.4)
+            .to(grain, { autoAlpha: 0.045, ease: 'none', duration: horFrac * 0.22 }, horFrac * 0.18)
+            .to(grain, { autoAlpha: 0, ease: 'none', duration: horFrac * 0.14 }, horFrac * 0.4);
+
+          if (ch02Reveal && ch02RevealInner) {
+            pinTl
+              .to(
+                ch02Reveal,
+                { xPercent: 0, ease: 'power2.inOut', duration: revDur * 0.56 },
+                horFrac,
+              )
+              .to(
+                ch02RevealInner,
+                { autoAlpha: 1, y: 0, scale: 1, ease: 'power2.out', duration: revDur * 0.34 },
+                horFrac + revDur * 0.32,
+              )
+              .to(
+                ch02RevealInner,
+                { scale: 1.015, ease: 'none', duration: revDur * 0.34 },
+                horFrac + revDur * 0.66,
+              );
+          }
 
           // Restrained panel depth: parallax, subtle scale, monochrome sheen, foreground separation
           const panels = Array.from(
@@ -591,23 +674,12 @@ export function ChapterOneEvolutionMontage({
           data-fidelity-scanlines
           aria-hidden="true"
         />
-        <svg
+        <div
           ref={grainRef}
           className={styles.fidelityGrain}
           data-fidelity-grain
           aria-hidden="true"
-        >
-          <filter id="ch01-progressive-grain">
-            <feTurbulence
-              type="fractalNoise"
-              baseFrequency="0.82"
-              numOctaves="2"
-              stitchTiles="stitch"
-            />
-            <feColorMatrix type="saturate" values="0" />
-          </filter>
-          <rect width="100%" height="100%" filter="url(#ch01-progressive-grain)" />
-        </svg>
+        />
 
         <div ref={entryRef} className={styles.entryLayer} data-horizontal-entry>
           <div ref={trackRef} className={styles.track} data-horizontal-track>
@@ -625,6 +697,7 @@ export function ChapterOneEvolutionMontage({
                       asset={act01.video}
                       reducedMotion={reducedMotion}
                       shouldLoad={shouldLoadVideos}
+                      externalPause={activeViewerBeat !== null}
                       fallbackVisual={renderEraBackdropSvg('act-01')}
                     />
                   ) : (
@@ -656,6 +729,7 @@ export function ChapterOneEvolutionMontage({
                       asset={act02.video}
                       reducedMotion={reducedMotion}
                       shouldLoad={shouldLoadVideos}
+                      externalPause={activeViewerBeat !== null}
                       fallbackVisual={renderEraBackdropSvg('act-02')}
                     />
                   ) : (
@@ -687,6 +761,7 @@ export function ChapterOneEvolutionMontage({
                       asset={act03.video}
                       reducedMotion={reducedMotion}
                       shouldLoad={shouldLoadVideos}
+                      externalPause={activeViewerBeat !== null}
                       fallbackVisual={renderEraBackdropSvg('act-03')}
                     />
                   ) : (
@@ -730,45 +805,87 @@ export function ChapterOneEvolutionMontage({
                 </div>
               </div>
 
-              {GPU_APPLICATION_BEATS.map((beat) => (
-                <article
-                  key={beat.id}
-                  className={styles.domainBeat}
-                  data-gpu-domain={beat.id}
-                  data-chapter-panel={`domain-${beat.id}`}
-                >
-                  <div className={styles.visualLayer}>
-                    <div className={`${styles.mediaParallaxInner} ${styles.visualDomain}`} data-panel-media>
-                      {beat.video ? (
-                        <OptimizedVideoBackdrop
-                          asset={beat.video}
-                          reducedMotion={reducedMotion}
-                          shouldLoad={shouldLoadVideos}
-                          fallbackVisual={renderDomainBeatSvg(beat.id)}
-                        />
-                      ) : (
-                        renderDomainBeatSvg(beat.id)
-                      )}
+              {GPU_APPLICATION_BEATS.map((beat) => {
+                const isOriginDimmed = activeViewerBeat?.id === beat.id;
+
+                return (
+                  <article
+                    key={beat.id}
+                    className={styles.domainBeat}
+                    data-gpu-domain={beat.id}
+                    data-chapter-panel={`domain-${beat.id}`}
+                    data-modal-origin={isOriginDimmed ? 'expanded' : 'idle'}
+                  >
+                    <div className={styles.visualLayer}>
+                      <div className={`${styles.mediaParallaxInner} ${styles.visualDomain}`} data-panel-media>
+                        {beat.video ? (
+                          <OptimizedVideoBackdrop
+                            asset={beat.video}
+                            reducedMotion={reducedMotion}
+                            shouldLoad={shouldLoadVideos}
+                            externalPause={activeViewerBeat !== null}
+                            fallbackVisual={renderDomainBeatSvg(beat.id)}
+                          />
+                        ) : (
+                          renderDomainBeatSvg(beat.id)
+                        )}
+                      </div>
+                      <div className={styles.directionalLight} data-panel-light aria-hidden="true" />
+                      <div className={styles.eraScrim} aria-hidden="true" />
                     </div>
-                    <div className={styles.directionalLight} data-panel-light aria-hidden="true" />
-                    <div className={styles.eraScrim} aria-hidden="true" />
-                  </div>
-                  <div className={styles.editorialOverlay} data-panel-editorial>
-                    <h3 className={styles.domainTitle}>{beat.title}</h3>
-                    <p className={styles.actCaption}>{beat.caption}</p>
-                    <p className={styles.placeholderTag}>{beat.placeholderTag}</p>
-                  </div>
-                </article>
-              ))}
+                    <div className={styles.editorialOverlay} data-panel-editorial>
+                      <h3 className={styles.domainTitle}>{beat.title}</h3>
+                      <p className={styles.actCaption}>{beat.caption}</p>
+                      <p className={styles.placeholderTag}>{beat.placeholderTag}</p>
+                    </div>
+                    <button
+                      type="button"
+                      className={styles.domainTrigger}
+                      data-domain-trigger={beat.id}
+                      aria-haspopup="dialog"
+                      aria-label={`Inspect ${beat.title} GPU application — ${beat.caption}`}
+                      onClick={(event) => handleOpenViewer(beat, event.currentTarget)}
+                    >
+                      <span className={styles.inspectCue} aria-hidden="true">
+                        <span className={styles.inspectPulseRing} />
+                        <svg
+                          className={styles.inspectArrowIcon}
+                          width="14"
+                          height="14"
+                          viewBox="0 0 14 14"
+                          fill="none"
+                        >
+                          <path
+                            d="M4 10L10 4M10 4H5M10 4V9"
+                            stroke="currentColor"
+                            strokeWidth="1.25"
+                            strokeLinecap="square"
+                          />
+                        </svg>
+                      </span>
+                    </button>
+                  </article>
+                );
+              })}
             </div>
           </div>
         </div>
+
+        <ChapterTransition
+          ref={ch02RevealRef}
+          innerRef={ch02RevealInnerRef}
+          id="ch02-transition"
+          chapterLabel="CHAPTER 02"
+          title="THE MINDS BEHIND"
+          dataAttr="ch02"
+        />
       </section>
 
-      <div
-        className={styles.verticalExitSection}
-        data-vertical-resume
-        aria-hidden="true"
+      <ApplicationMediaModal
+        beat={activeViewerBeat}
+        origin={modalOrigin}
+        reducedMotion={reducedMotion}
+        onClose={handleCloseViewer}
       />
     </div>
   );
