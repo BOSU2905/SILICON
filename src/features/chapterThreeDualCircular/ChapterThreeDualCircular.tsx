@@ -303,24 +303,31 @@ export function ChapterThreeDualCircular({
           let curtainTl: gsap.core.Timeline | null = null;
           if (threshold && curtain && curtainInner) {
             gsap.set(curtain, { xPercent: 100 });
-            gsap.set(curtainInner, { autoAlpha: 0, y: 16, scale: 0.985 });
+            gsap.set(curtainInner, { autoAlpha: 0, y: 18, scale: 0.985 });
             curtainTl = gsap.timeline({
               scrollTrigger: {
                 id: 'ch03c-threshold-reveal',
                 trigger: threshold,
-                start: 'top 95%',
-                end: 'top 15%',
-                scrub: 0.7,
+                start: 'top top',
+                end: () => `+=${Math.round(window.innerHeight * 1.45)}`,
+                pin: true,
+                scrub: 0.85,
+                anticipatePin: 1,
                 invalidateOnRefresh: true,
-                refreshPriority: -2,
+                refreshPriority: -1,
               },
             });
             curtainTl
-              .to(curtain, { xPercent: 0, ease: 'power2.inOut', duration: 0.6 }, 0)
+              .to(curtain, { xPercent: 0, ease: 'power2.inOut', duration: 0.56 }, 0)
               .to(
                 curtainInner,
-                { autoAlpha: 1, y: 0, scale: 1, ease: 'power2.out', duration: 0.45 },
-                0.35,
+                { autoAlpha: 1, y: 0, scale: 1, ease: 'power2.out', duration: 0.34 },
+                0.32,
+              )
+              .to(
+                curtainInner,
+                { scale: 1.015, ease: 'none', duration: 0.34 },
+                0.66,
               );
           }
 

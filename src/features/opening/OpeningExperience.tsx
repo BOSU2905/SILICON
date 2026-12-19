@@ -261,7 +261,9 @@ export function OpeningExperience() {
                   revealSt.progress < 0.02
                 ) {
                   revealSt.animation?.progress(0);
-                  gsap.set('[data-chapter-reveal]', { xPercent: 100 });
+                  if (chapterRevealRef.current) {
+                    gsap.set(chapterRevealRef.current, { xPercent: 100 });
+                  }
                 }
               },
             });

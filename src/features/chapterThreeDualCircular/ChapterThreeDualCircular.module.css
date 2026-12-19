@@ -8,11 +8,11 @@
 .thresholdStage {
   position: relative;
   width: 100%;
-  height: 58dvh;
-  min-height: 22rem;
+  height: 100dvh;
+  min-height: 100dvh;
   background-color: var(--bg-void);
   overflow: clip;
-  border-bottom: 1px solid var(--border-hairline);
+  isolation: isolate;
 }
 
 /* Pure editorial full-viewport opposing circular dual stage */
@@ -201,7 +201,6 @@
 }
 
 @media (max-width: 1023px) {
-  .thresholdStage,
   .desktopStage {
     display: none;
   }
@@ -211,8 +210,21 @@
   }
 }
 
+@media (max-width: 767px) {
+  .thresholdStage {
+    height: auto;
+    min-height: 52dvh;
+    overflow: visible;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .thresholdStage,
+  .thresholdStage {
+    height: auto;
+    min-height: 52dvh;
+    overflow: visible;
+  }
+
   .desktopStage {
     display: none;
   }
