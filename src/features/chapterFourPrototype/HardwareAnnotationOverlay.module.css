@@ -1,0 +1,167 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 6;
+}
+
+.overlayInteractive .anchorPin {
+  pointer-events: auto;
+}
+
+.connectorSvg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.connectorLine {
+  fill: none;
+  stroke: rgba(242, 242, 240, 0.62);
+  stroke-width: 1px;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+  shape-rendering: geometricPrecision;
+  vector-effect: non-scaling-stroke;
+  opacity: 0;
+  transition: stroke-color 180ms ease;
+}
+
+.itemLayer {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.anchorPin {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 34px;
+  height: 34px;
+  margin-left: -17px;
+  margin-top: -17px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  outline: none;
+}
+
+.pinHalo {
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(242, 242, 240, 0.42);
+  background: rgba(9, 9, 11, 0.35);
+  transition: transform 220ms ease, border-color 220ms ease, background-color 220ms ease;
+}
+
+.pinCore {
+  position: relative;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background-color: #f2f2f0;
+  box-shadow: 0 0 8px rgba(242, 242, 240, 0.55);
+  transition: transform 220ms ease, background-color 220ms ease;
+}
+
+.anchorPin:hover .pinHalo,
+.anchorPin:focus-visible .pinHalo,
+.anchorPinActive .pinHalo {
+  transform: scale(1.42);
+  border-color: rgba(242, 242, 240, 0.92);
+  background: rgba(242, 242, 240, 0.08);
+}
+
+.anchorPin:hover .pinCore,
+.anchorPin:focus-visible .pinCore,
+.anchorPinActive .pinCore {
+  transform: scale(1.25);
+  background-color: #ffffff;
+}
+
+.anchorPin:focus-visible {
+  outline: 1px solid var(--accent-silver);
+  outline-offset: 2px;
+  border-radius: 999px;
+}
+
+/* Pure floating editorial typography — NO rectangular card box, NO solid background */
+.floatingCallout {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: 26ch;
+  pointer-events: none;
+  opacity: 0;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.98), 0 0 22px rgba(5, 5, 7, 0.9);
+}
+
+.floatingCallout[data-align='left'] {
+  text-align: right;
+}
+
+.floatingCallout[data-align='right'] {
+  text-align: left;
+}
+
+.floatingCalloutVisible {
+  pointer-events: auto;
+}
+
+.calloutTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 1.05rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.15;
+  color: var(--ink-primary);
+}
+
+.calloutDesc {
+  margin: 0.38rem 0 0;
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--ink-secondary);
+}
+
+.dismissBtn {
+  margin-top: 0.5rem;
+  padding: 0.2rem 0;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  background: transparent;
+  color: var(--ink-meta);
+  font-family: var(--font-tech);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+.dismissBtn:hover,
+.dismissBtn:focus-visible {
+  color: var(--ink-primary);
+  border-color: var(--ink-primary);
+}
+
+@media (max-width: 767px) {
+  .connectorSvg,
+  .floatingCallout {
+    display: none;
+  }
+}

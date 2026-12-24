@@ -1,0 +1,312 @@
+.stage {
+  position: relative;
+  width: 100%;
+  height: 100dvh;
+  overflow: hidden;
+  background-color: #050507;
+  color: var(--ink-primary);
+  user-select: none;
+}
+
+.canvasLayer {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.canvasLayerGuided {
+  pointer-events: none;
+}
+
+.canvasLayerGuided canvas {
+  cursor: default !important;
+}
+
+.siliconHost {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  pointer-events: none;
+}
+
+.canvasLayer canvas {
+  display: block;
+  width: 100% !important;
+  height: 100% !important;
+  outline: none;
+  cursor: grab;
+}
+
+.canvasLayer canvas:active {
+  cursor: grabbing;
+}
+
+.identityHeader {
+  position: absolute;
+  top: clamp(1.6rem, 3.4vw, 3.1rem);
+  left: clamp(1.6rem, 3.6vw, 3.4rem);
+  z-index: 12;
+  pointer-events: none;
+  max-width: min(56vw, 38rem);
+}
+
+.stage[data-ch04-view='silicon'] .identityHeader {
+  max-width: min(74vw, 54rem);
+}
+
+.identityCopy {
+  pointer-events: none;
+}
+
+.specimenSwitcher {
+  margin-top: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.72rem;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 280ms ease;
+}
+
+.specimenSwitcherVisible {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.specimenDivider {
+  font-family: var(--font-tech);
+  font-size: 0.68rem;
+  color: var(--border-strong);
+  user-select: none;
+}
+
+.specimenBtn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  padding: 0.2rem 0;
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-meta);
+  cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+}
+
+.specimenBtn:hover:not(:disabled),
+.specimenBtn:focus-visible:not(:disabled) {
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+  outline: none;
+}
+
+.specimenBtnActive {
+  color: var(--ink-primary);
+  border-color: var(--ink-primary);
+}
+
+.specimenBtn:disabled {
+  cursor: default;
+}
+
+.productTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.35rem, 3.8vw, 4.35rem);
+  font-weight: 500;
+  line-height: 0.95;
+  letter-spacing: -0.028em;
+  color: var(--ink-primary);
+  text-shadow: 0 2px 18px rgba(5, 5, 7, 0.65);
+}
+
+.productSubtitle {
+  margin: 0.68rem 0 0;
+  font-family: var(--font-tech);
+  font-size: 0.76rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--ink-secondary);
+}
+
+.utilityBar {
+  position: absolute;
+  top: clamp(1.6rem, 3.4vw, 3.1rem);
+  right: clamp(1.6rem, 3.6vw, 3.4rem);
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 1.35rem;
+}
+
+.coordReadout {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink-meta);
+  pointer-events: none;
+}
+
+.coordDivider {
+  color: var(--border-strong);
+}
+
+.utilityLink,
+.utilityBtn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  padding: 0.25rem 0;
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ink-meta);
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.utilityLink:hover,
+.utilityLink:focus-visible,
+.utilityBtn:hover:not(:disabled),
+.utilityBtn:focus-visible:not(:disabled) {
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+}
+
+.utilityBtn:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.bottomRightMeta {
+  position: absolute;
+  bottom: clamp(1.4rem, 3vw, 2.5rem);
+  right: clamp(1.6rem, 3.6vw, 3.4rem);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+}
+
+.skipIntroBtn {
+  appearance: none;
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid var(--border-strong);
+  padding: 0.25rem 0;
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-primary);
+  cursor: pointer;
+}
+
+.fallbackStage {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
+  padding: clamp(5rem, 9vh, 7rem) clamp(1.5rem, 4vw, 4rem);
+}
+
+.fallbackImage {
+  max-width: 100%;
+  max-height: 68dvh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.fallbackCaption {
+  font-family: var(--font-tech);
+  font-size: 0.74rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink-meta);
+  text-align: center;
+}
+
+.loadingOverlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  font-family: var(--font-tech);
+  font-size: 0.78rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-meta);
+}
+
+.mobileCaption {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .utilityBar {
+    gap: 0.85rem;
+  }
+
+  .coordReadout {
+    display: none;
+  }
+
+  .mobileCaption {
+    position: absolute;
+    left: 1.5rem;
+    right: 1.5rem;
+    bottom: 2.25rem;
+    z-index: 10;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    pointer-events: none;
+    text-shadow: 0 2px 12px rgba(0, 0, 0, 0.95);
+  }
+
+  .mobileCaptionLabel {
+    font-family: var(--font-tech);
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    color: var(--ink-primary);
+  }
+
+  .mobileCaptionText {
+    margin: 0;
+    font-family: var(--font-body);
+    font-size: 0.82rem;
+    line-height: 1.45;
+    color: var(--ink-secondary);
+  }
+
+  .bottomRightMeta {
+    display: none;
+  }
+}
+
+@media (max-width: 1023px) {
+  .stage[data-ch04-view='silicon'] .identityHeader {
+    max-width: none;
+  }
+
+  .stage[data-ch04-view='silicon'] .specimenSwitcher {
+    flex-wrap: wrap;
+    gap: 0.45rem 0.65rem;
+  }
+}

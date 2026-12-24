@@ -812,18 +812,6 @@ export function ChapterThreeDualCircular({
 
         {isAdaptiveMode ? renderChapterNavControls() : null}
       </section>
-
-      {nextChapterUnlocked ? (
-        <section
-          id="chapter-04-threshold"
-          className={styles.chapterFourThreshold}
-          data-chapter="04"
-          aria-label="Chapter 04 — Available"
-        >
-          <p className={styles.chapterFourKicker}>CHAPTER 04 · AVAILABLE</p>
-          <h2 className={styles.chapterFourTitle}>TO BE CONTINUED</h2>
-        </section>
-      ) : null}
     </div>
   );
 }

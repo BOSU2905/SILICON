@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, lazy, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useOpeningAssetLoader } from '../../hooks/useOpeningAssetLoader';
 import {
   OPENING_TIMING,
@@ -12,6 +12,7 @@ import { ChapterTransition } from '../../components/ChapterTransition';
 import { ChapterTwoMindsBehind } from '../chapterTwo/ChapterTwoMindsBehind';
 import { ChapterThreeDissolveOverlay } from '../chapterThreeDualCircular/ChapterThreeDissolveOverlay';
 import { ChapterThreeDualCircular } from '../chapterThreeDualCircular/ChapterThreeDualCircular';
+import { ChapterFourTransitionOverlay } from '../chapterFourPrototype/ChapterFourTransitionOverlay';
 import { isChapterUnlocked } from '../navigation/chapterProgression';
 import {
   resolveChapterAnchorY,
@@ -22,6 +23,10 @@ import { SceneHero } from './SceneHero';
 import { SceneLoading } from './SceneLoading';
 import { ScrollProgressLine } from './ScrollProgressLine';
 import styles from './OpeningExperience.module.css';
+
+const ChapterFourPrototypeFoundation = lazy(
+  () => import('../chapterFourPrototype/ChapterFourPrototypeFoundation'),
+);
 
 export function OpeningExperience() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -64,6 +69,12 @@ export function OpeningExperience() {
   const [isCh01TransitionActive, setIsCh01TransitionActive] = useState(false);
   const [isCh03TransitionActive, setIsCh03TransitionActive] = useState(false);
   const [isCh03DissolveActive, setIsCh03DissolveActive] = useState(false);
+  const [isCh04TransitionActive, setIsCh04TransitionActive] = useState(false);
+  const [isCh04ReadyToReveal, setIsCh04ReadyToReveal] = useState(false);
+  const [ch04EntryMode, setCh04EntryMode] = useState<'standard' | 'fan-portal'>('standard');
+  const [ch04PortalNonce, setCh04PortalNonce] = useState(0);
+  const ch04SectionRef = useRef<HTMLElement>(null);
+  const ch04PrewarmedRef = useRef(false);
 
   const isCh01TransitionActiveRef = useRef<boolean>(false);
   const activeSceneRef = useRef<OpeningSceneId>(activeScene);
@@ -101,14 +112,18 @@ export function OpeningExperience() {
   }, [initialTargetChapter]);
 
   // Refresh ScrollTrigger coordinates whenever a newly unlocked downstream chapter mounts
+  // (deferred while Chapter 04 portal curtain is animating to prevent mid-curtain layout stalls)
   useEffect(() => {
+    if (isCh04TransitionActive) {
+      return;
+    }
     const rafId = window.requestAnimationFrame(() => {
       ScrollTrigger.refresh();
     });
     return () => {
       window.cancelAnimationFrame(rafId);
     };
-  }, [highestUnlockedChapter]);
+  }, [highestUnlockedChapter, isCh04TransitionActive]);
 
   // Restore scroll deterministically to the saved valid chapter on reload
   useEffect(() => {
@@ -633,6 +648,62 @@ export function OpeningExperience() {
   const ch03Unlocked = isChapterUnlocked('ch03', highestUnlockedChapter);
   const ch04Unlocked = isChapterUnlocked('ch04', highestUnlockedChapter);
 
+  // Idle-prewarm Chapter 04 JS chunk & RTX 4090 GLB strictly after entering Chapter 03
+  // so Hero / Chapters 01–02 stay zero-overhead and Portal entry avoids cold decode stalls.
+  useEffect(() => {
+    if (!ch03Unlocked || currentChapter !== 'ch03' || ch04PrewarmedRef.current) {
+      return;
+    }
+    let cancelled = false;
+    const prewarm = () => {
+      if (cancelled || ch04PrewarmedRef.current) {
+        return;
+      }
+      ch04PrewarmedRef.current = true;
+      void import('../chapterFourPrototype/ChapterFourPrototypeFoundation');
+      void import('../chapterFourPrototype/Rtx4090Model').then((m) => m.preloadRtx4090Model());
+    };
+
+    if (typeof window !== 'undefined' && typeof window.requestIdleCallback === 'function') {
+      const idleId = window.requestIdleCallback(prewarm, { timeout: 650 });
+      return () => {
+        cancelled = true;
+        window.cancelIdleCallback(idleId);
+      };
+    }
+
+    const timerId = window.setTimeout(prewarm, 300);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
+  }, [ch03Unlocked, currentChapter]);
+
+  useEffect(() => {
+    if (!ch04Unlocked || isCh04ReadyToReveal || isCh04TransitionActive) {
+      return;
+    }
+    const target = ch04SectionRef.current;
+    if (!target || typeof IntersectionObserver === 'undefined') {
+      return;
+    }
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.25) {
+            setIsCh04ReadyToReveal(true);
+            setActiveChapterRef.current('ch04');
+          }
+        }
+      },
+      { threshold: 0.25 },
+    );
+    observer.observe(target);
+    return () => {
+      observer.disconnect();
+    };
+  }, [ch04Unlocked, isCh04ReadyToReveal, isCh04TransitionActive]);
+
   return (
     <div
       ref={containerRef}
@@ -705,22 +776,50 @@ export function OpeningExperience() {
           <ChapterThreeDualCircular
             reducedMotion={isReducedMotion}
             initialNextChapterUnlocked={ch04Unlocked}
-            isExternalTransitionBlocking={isCh03DissolveActive}
+            isExternalTransitionBlocking={isCh03DissolveActive || isCh04TransitionActive}
             onNextChapterUnlock={() => completeChapter('ch03')}
             onNavigatePreviousChapter={() =>
               navigateToChapter('ch02', isReducedMotion ? 'auto' : 'smooth')
             }
             onNavigateNextChapter={() => {
               completeChapter('ch03');
-              requestAnimationFrame(() => {
-                requestAnimationFrame(() => {
-                  ScrollTrigger.refresh();
-                  navigateToChapter('ch04', isReducedMotion ? 'auto' : 'smooth');
-                });
-              });
+              setCh04EntryMode('fan-portal');
+              setIsCh04ReadyToReveal(false);
+              setCh04PortalNonce((n) => n + 1);
+              setIsCh04TransitionActive(true);
             }}
             onChapterEnter={() => setActiveChapter('ch03')}
           />
+        ) : null}
+
+        {ch04Unlocked ? (
+          <section
+            ref={ch04SectionRef}
+            id="chapter-04-threshold"
+            tabIndex={-1}
+            data-chapter="04"
+            aria-label="Chapter 04 — The Architecture"
+            inert={isCh04TransitionActive}
+            aria-hidden={isCh04TransitionActive ? true : undefined}
+            style={{ position: 'relative', width: '100%', minHeight: '100dvh', outline: 'none' }}
+          >
+            <Suspense fallback={null}>
+              <ChapterFourPrototypeFoundation
+                embedded
+                entryMode={ch04EntryMode}
+                portalEntryNonce={ch04PortalNonce}
+                activeInFlow={
+                  isCh04ReadyToReveal ||
+                  (!isCh04TransitionActive &&
+                    (currentChapter === 'ch04' || initialTargetChapter === 'ch04'))
+                }
+                reducedMotionOverride={isReducedMotion}
+                onNavigatePreviousChapter={() =>
+                  navigateToChapter('ch03', isReducedMotion ? 'auto' : 'smooth')
+                }
+              />
+            </Suspense>
+          </section>
         ) : null}
       </main>
 
@@ -742,6 +841,29 @@ export function OpeningExperience() {
           requestAnimationFrame(() => {
             document
               .getElementById('chapter-03-evolution')
+              ?.focus({ preventScroll: true });
+          });
+        }}
+      />
+
+      <ChapterFourTransitionOverlay
+        active={isCh04TransitionActive}
+        reducedMotion={isReducedMotion}
+        onBackdropCovered={() => {
+          requestAnimationFrame(() => {
+            navigateToChapter('ch04', 'auto');
+          });
+        }}
+        onPortalRevealStart={() => {
+          setIsCh04ReadyToReveal(true);
+        }}
+        onComplete={() => {
+          setIsCh04TransitionActive(false);
+          setIsCh04ReadyToReveal(true);
+          setActiveChapter('ch04');
+          requestAnimationFrame(() => {
+            document
+              .getElementById('chapter-04-threshold')
               ?.focus({ preventScroll: true });
           });
         }}
