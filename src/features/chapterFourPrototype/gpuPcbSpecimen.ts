@@ -1,5 +1,6 @@
 import type { HardwareSpecimenConfig } from './annotationTypes';
 import { GPU_PCB_MODEL_URL } from './GpuPcbModel';
+import { resolvePublicUrl } from '../../utils/publicUrl';
 
 /**
  * Educational GPU PCB specimen derived from normalized `public/media/ch04/gpu-architecture-pcb-opt.glb`
@@ -15,7 +16,7 @@ export const GPU_PCB_SPECIMEN_CONFIG: HardwareSpecimenConfig = {
   title: 'GPU ARCHITECTURE',
   subtitle: 'REPRESENTATIVE GRAPHICS CARD PCB',
   modelUrl: GPU_PCB_MODEL_URL,
-  fallbackImageUrl: '/media/ch04/gpu-architecture-pcb-fallback.webp',
+  fallbackImageUrl: resolvePublicUrl('media/ch04/gpu-architecture-pcb-fallback.webp'),
   fallbackAlt: 'Representative graphics card PCB architecture educational specimen',
   stageAriaLabel: 'GPU Architecture Interactive 3D Specimen Stage',
   loadingLabel: 'INITIALIZING PCB ARCHITECTURE SPECIMEN…',

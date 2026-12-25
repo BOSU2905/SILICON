@@ -4,8 +4,9 @@ import { useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { SpecimenDiagnostics } from './annotationTypes';
 import { releaseGltfMount, retainGltfMount } from './webglUtils';
+import { resolvePublicUrl } from '../../utils/publicUrl';
 
-export const GPU_PCB_MODEL_URL = '/media/ch04/gpu-architecture-pcb-opt.glb';
+export const GPU_PCB_MODEL_URL = resolvePublicUrl('media/ch04/gpu-architecture-pcb-opt.glb');
 
 // Subtle showcase tilt presenting the horizontal PCB substrate (+Y up, -X I/O left, +Z PCIe front)
 const PCB_SHOWCASE_TILT_QUAT = new THREE.Quaternion().setFromEuler(

@@ -41,6 +41,7 @@ import {
 } from './silicon/siliconGuidedStory';
 import { getEnvironmentBuildCount } from './StudioDarkroomEnvironment';
 import { detectWebGLSupport } from './webglUtils';
+import { resolveAppUrl } from '../../utils/publicUrl';
 import styles from './ChapterFourPrototypeFoundation.module.css';
 
 interface BoundaryProps {
@@ -1595,7 +1596,7 @@ export default function ChapterFourPrototypeFoundation({
             ← CHAPTER 03
           </button>
         ) : (
-          <a href="/" className={styles.chapterNavLink}>
+          <a href={resolveAppUrl()} className={styles.chapterNavLink}>
             ← SILICON
           </a>
         )}

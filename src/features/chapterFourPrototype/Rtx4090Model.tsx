@@ -4,8 +4,9 @@ import { useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import type { SpecimenDiagnostics } from './annotationTypes';
 import { releaseGltfMount, retainGltfMount } from './webglUtils';
+import { resolvePublicUrl } from '../../utils/publicUrl';
 
-export const RTX_4090_MODEL_URL = '/media/ch04/rtx-4090-fe-opt.glb';
+export const RTX_4090_MODEL_URL = resolvePublicUrl('media/ch04/rtx-4090-fe-opt.glb');
 
 export function preloadRtx4090Model(): void {
   useGLTF.preload(RTX_4090_MODEL_URL, false, true);

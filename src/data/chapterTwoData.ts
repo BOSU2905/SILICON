@@ -5,11 +5,12 @@ import type {
   LineageDataset,
   LineageId,
 } from '../types/chapterTwo';
+import { resolvePublicUrl } from '../utils/publicUrl';
 
 const PLATES = {
   nvHq: {
     id: 'nv-hq-santaclara',
-    src: '/media/ch02/nv-hq-santaclara.webp',
+    src: resolvePublicUrl('media/ch02/nv-hq-santaclara.webp'),
     alt: 'NVIDIA headquarters building in Santa Clara, California',
     width: 1600,
     height: 979,
@@ -24,7 +25,7 @@ const PLATES = {
   },
   atiHq: {
     id: 'ati-hq-markham',
-    src: '/media/ch02/ati-hq-markham.webp',
+    src: resolvePublicUrl('media/ch02/ati-hq-markham.webp'),
     alt: 'Markham graphics campus building in Ontario, Canada, originating with ATI Technologies',
     width: 1600,
     height: 1060,
@@ -39,7 +40,7 @@ const PLATES = {
   },
   nvNv1: {
     id: 'nv-nv1-die',
-    src: '/media/ch02/nv-nv1-die.webp',
+    src: resolvePublicUrl('media/ch02/nv-nv1-die.webp'),
     alt: 'Optical polysilicon die micrograph of NVIDIA NV1 (STG2000X, 500nm)',
     width: 1200,
     height: 1200,
@@ -55,7 +56,7 @@ const PLATES = {
   },
   nvGeforce256: {
     id: 'nv-geforce256-card',
-    src: '/media/ch02/nv-geforce256-card.webp',
+    src: resolvePublicUrl('media/ch02/nv-geforce256-card.webp'),
     alt: 'Canopus GeForce 256 DDR AGP graphics card from 1999',
     width: 1440,
     height: 1080,
@@ -71,7 +72,7 @@ const PLATES = {
   },
   atiGraphicsSolution: {
     id: 'ati-graphics-solution',
-    src: '/media/ch02/ati-graphics-solution.webp',
+    src: resolvePublicUrl('media/ch02/ati-graphics-solution.webp'),
     alt: 'Vintage ATI Small Wonder Graphics Solution 8-bit ISA display card',
     width: 1440,
     height: 1074,
@@ -87,7 +88,7 @@ const PLATES = {
   },
   atiR300Gpu: {
     id: 'ati-r300-gpu',
-    src: '/media/ch02/ati-r300-gpu.webp',
+    src: resolvePublicUrl('media/ch02/ati-r300-gpu.webp'),
     alt: 'ATI R300 GPU package used in the 2002 Radeon 9700 graphics processor',
     width: 1200,
     height: 1190,
@@ -102,7 +103,7 @@ const PLATES = {
   },
   atiR420: {
     id: 'ati-r420-die',
-    src: '/media/ch02/ati-r420-die.webp',
+    src: resolvePublicUrl('media/ch02/ati-r420-die.webp'),
     alt: 'Optical silicon die micrograph of ATI R420 (130nm) prior to the AMD acquisition',
     width: 1200,
     height: 1208,

@@ -4,6 +4,7 @@ import type {
   OpeningHeroContent,
   TemporaryAssetRecord,
 } from '../types/opening';
+import { resolvePublicUrl } from '../utils/publicUrl';
 
 export const HERO_CONTENT: OpeningHeroContent = {
   brandMark: 'SILICON',
@@ -11,10 +12,10 @@ export const HERO_CONTENT: OpeningHeroContent = {
   leadSentence:
     'An immersive digital documentary exploring the evolution of GPU technology.',
   philosophySentence: 'Products are milestones. Technology is the story.',
-  videoWebmSrc: '/media/hero-silicon-temp.webm',
-  videoSrc: '/media/hero-silicon-temp.mp4',
-  posterWebpSrc: '/media/hero-silicon-poster.webp',
-  posterSrc: '/media/hero-silicon-poster.jpg',
+  videoWebmSrc: resolvePublicUrl('media/hero-silicon-temp.webm'),
+  videoSrc: resolvePublicUrl('media/hero-silicon-temp.mp4'),
+  posterWebpSrc: resolvePublicUrl('media/hero-silicon-poster.webp'),
+  posterSrc: resolvePublicUrl('media/hero-silicon-poster.jpg'),
 };
 
 export const EVOLUTION_ACTS: readonly EvolutionActData[] = [
@@ -28,9 +29,9 @@ export const EVOLUTION_ACTS: readonly EvolutionActData[] = [
     placeholderTag: 'IBM SAGE CRT · CA. 1956 · PUBLIC DOMAIN',
     authenticityClass: 'authentic-historical',
     video: {
-      webmSrc: '/media/ch01/act01-sage-crt.webm',
-      mp4Src: '/media/ch01/act01-sage-crt.mp4',
-      posterSrc: '/media/ch01/act01-sage-crt-poster.webp',
+      webmSrc: resolvePublicUrl('media/ch01/act01-sage-crt.webm'),
+      mp4Src: resolvePublicUrl('media/ch01/act01-sage-crt.mp4'),
+      posterSrc: resolvePublicUrl('media/ch01/act01-sage-crt-poster.webp'),
       width: 640,
       height: 480,
       authenticityClass: 'authentic-historical',
@@ -50,9 +51,9 @@ export const EVOLUTION_ACTS: readonly EvolutionActData[] = [
       '© 2006 BLENDER FOUNDATION / NIMK · ELEPHANTS DREAM · CC-BY 2.5',
     authenticityClass: 'authentic-historical',
     video: {
-      webmSrc: '/media/ch01/act02-elephants-dream.webm',
-      mp4Src: '/media/ch01/act02-elephants-dream.mp4',
-      posterSrc: '/media/ch01/act02-elephants-dream-poster.webp',
+      webmSrc: resolvePublicUrl('media/ch01/act02-elephants-dream.webm'),
+      mp4Src: resolvePublicUrl('media/ch01/act02-elephants-dream.mp4'),
+      posterSrc: resolvePublicUrl('media/ch01/act02-elephants-dream-poster.webp'),
       width: 1920,
       height: 1080,
       authenticityClass: 'authentic-historical',
@@ -73,9 +74,9 @@ export const EVOLUTION_ACTS: readonly EvolutionActData[] = [
     placeholderTag: 'NASA GSFC SIMULATION · 2017 · PUBLIC DOMAIN',
     authenticityClass: 'modern-illustrative',
     video: {
-      webmSrc: '/media/ch01/act03-nasa-aerosols.webm',
-      mp4Src: '/media/ch01/act03-nasa-aerosols.mp4',
-      posterSrc: '/media/ch01/act03-nasa-aerosols-poster.webp',
+      webmSrc: resolvePublicUrl('media/ch01/act03-nasa-aerosols.webm'),
+      mp4Src: resolvePublicUrl('media/ch01/act03-nasa-aerosols.mp4'),
+      posterSrc: resolvePublicUrl('media/ch01/act03-nasa-aerosols-poster.webp'),
       width: 1920,
       height: 1080,
       authenticityClass: 'modern-illustrative',
@@ -108,9 +109,9 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
     placeholderTag: 'ELDEN RING · BANDAI NAMCO AMERICA · 2022 · CC-BY 3.0',
     authenticityClass: 'modern-illustrative',
     video: {
-      webmSrc: '/media/ch01/act04-gaming-elden-ring.webm',
-      mp4Src: '/media/ch01/act04-gaming-elden-ring.mp4',
-      posterSrc: '/media/ch01/act04-gaming-elden-ring-poster.webp',
+      webmSrc: resolvePublicUrl('media/ch01/act04-gaming-elden-ring.webm'),
+      mp4Src: resolvePublicUrl('media/ch01/act04-gaming-elden-ring.mp4'),
+      posterSrc: resolvePublicUrl('media/ch01/act04-gaming-elden-ring-poster.webp'),
       width: 1920,
       height: 1080,
       authenticityClass: 'modern-illustrative',
@@ -130,9 +131,9 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
     placeholderTag: '(CC) BLENDER FOUNDATION · MANGO.BLENDER.ORG · CC-BY 3.0',
     authenticityClass: 'modern-illustrative',
     video: {
-      webmSrc: '/media/ch01/act04-vfx-tears-of-steel.webm',
-      mp4Src: '/media/ch01/act04-vfx-tears-of-steel.mp4',
-      posterSrc: '/media/ch01/act04-vfx-tears-of-steel-poster.webp',
+      webmSrc: resolvePublicUrl('media/ch01/act04-vfx-tears-of-steel.webm'),
+      mp4Src: resolvePublicUrl('media/ch01/act04-vfx-tears-of-steel.mp4'),
+      posterSrc: resolvePublicUrl('media/ch01/act04-vfx-tears-of-steel-poster.webp'),
       width: 1920,
       height: 800,
       authenticityClass: 'modern-illustrative',
@@ -151,9 +152,9 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
     placeholderTag: 'NASA AMES RESEARCH CENTER · 2021 · PUBLIC DOMAIN',
     authenticityClass: 'modern-illustrative',
     video: {
-      webmSrc: '/media/ch01/act04-eng-artemis-cfd.webm',
-      mp4Src: '/media/ch01/act04-eng-artemis-cfd.mp4',
-      posterSrc: '/media/ch01/act04-eng-artemis-cfd-poster.webp',
+      webmSrc: resolvePublicUrl('media/ch01/act04-eng-artemis-cfd.webm'),
+      mp4Src: resolvePublicUrl('media/ch01/act04-eng-artemis-cfd.mp4'),
+      posterSrc: resolvePublicUrl('media/ch01/act04-eng-artemis-cfd-poster.webp'),
       width: 1920,
       height: 1080,
       authenticityClass: 'modern-illustrative',
@@ -173,9 +174,9 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
     placeholderTag: 'NASA AMES MODULAR SUPERCOMPUTING · 2019 · PUBLIC DOMAIN',
     authenticityClass: 'modern-illustrative',
     video: {
-      webmSrc: '/media/ch01/act04-ai-supercomputer-racks.webm',
-      mp4Src: '/media/ch01/act04-ai-supercomputer-racks.mp4',
-      posterSrc: '/media/ch01/act04-ai-supercomputer-racks-poster.webp',
+      webmSrc: resolvePublicUrl('media/ch01/act04-ai-supercomputer-racks.webm'),
+      mp4Src: resolvePublicUrl('media/ch01/act04-ai-supercomputer-racks.mp4'),
+      posterSrc: resolvePublicUrl('media/ch01/act04-ai-supercomputer-racks-poster.webp'),
       width: 1280,
       height: 720,
       authenticityClass: 'modern-illustrative',
@@ -195,9 +196,9 @@ export const GPU_APPLICATION_BEATS: readonly GpuApplicationBeat[] = [
     placeholderTag: 'NASA GODDARD SPACE FLIGHT CENTER · 2018 · PUBLIC DOMAIN',
     authenticityClass: 'modern-illustrative',
     video: {
-      webmSrc: '/media/ch01/act04-sci-fermi-pulsar.webm',
-      mp4Src: '/media/ch01/act04-sci-fermi-pulsar.mp4',
-      posterSrc: '/media/ch01/act04-sci-fermi-pulsar-poster.webp',
+      webmSrc: resolvePublicUrl('media/ch01/act04-sci-fermi-pulsar.webm'),
+      mp4Src: resolvePublicUrl('media/ch01/act04-sci-fermi-pulsar.mp4'),
+      posterSrc: resolvePublicUrl('media/ch01/act04-sci-fermi-pulsar-poster.webp'),
       width: 1920,
       height: 1080,
       authenticityClass: 'modern-illustrative',

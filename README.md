@@ -136,7 +136,7 @@ cd SILICON
 npm install
 ```
 
-Start the local development server on `http://localhost:5173` (strict port):
+Start the local development server on `http://localhost:5173/SILICON/` (strict port, configured with `base: '/SILICON/'` for GitHub Pages parity):
 
 ```bash
 npm run dev
@@ -149,7 +149,7 @@ npm run typecheck
 npm run build
 ```
 
-Serve the built production bundle locally on `http://localhost:4173` (strict port):
+Serve the built production bundle locally on `http://localhost:4173/SILICON/` (strict port):
 
 ```bash
 npm run preview
@@ -159,16 +159,18 @@ npm run preview
 
 ## Development & Prototype Routes
 
+Because Vite configures `base: '/SILICON/'`, every route resolves under `/SILICON/`:
+
 | URL | Purpose |
 | --- | --- |
-| `/` | Complete five-chapter SILICON interactive documentary |
-| `/#chapter-04-threshold` | Direct entry to Chapter 04 hardware exploration |
-| `/?world=ai-acceleration#chapter-05-next-frontier` | Direct entry to Chapter 05 World 01 (`ai-acceleration`, `neural-rendering`, `generative-ai`, `real-time-simulation`, `finale`) |
-| `/?prototype=04ab` (or `#prototype-04ab`) | Isolated Chapter 04 Prototype 04AB hardware showcase stage |
-| `/?prototype=05a` (or `#prototype-05a`) | Preserved Prototype 05A hybrid layout (`chapterFive/`) |
-| `/?prototype=05b` (or `#prototype-05b`) | Isolated Chapter 05B Spatial Computational Worlds stage (supports `&world=...`) |
-| `/?fallback=1` | Forces static reference / SVG fallback mode across 3D chapters |
-| `/?scene=01` .. `04` | Inspects opening loader/hero reveal stages directly |
+| `/SILICON/` | Complete five-chapter SILICON interactive documentary |
+| `/SILICON/#chapter-04-threshold` | Direct entry to Chapter 04 hardware exploration |
+| `/SILICON/?world=ai-acceleration#chapter-05-next-frontier` | Direct entry to Chapter 05 World 01 (`ai-acceleration`, `neural-rendering`, `generative-ai`, `real-time-simulation`, `finale`) |
+| `/SILICON/?prototype=04ab` (or `#prototype-04ab`) | Isolated Chapter 04 Prototype 04AB hardware showcase stage |
+| `/SILICON/?prototype=05a` (or `#prototype-05a`) | Preserved Prototype 05A hybrid layout (`chapterFive/`) |
+| `/SILICON/?prototype=05b` (or `#prototype-05b`) | Isolated Chapter 05B Spatial Computational Worlds stage (supports `&world=...`) |
+| `/SILICON/?fallback=1` | Forces static reference / SVG fallback mode across 3D chapters |
+| `/SILICON/?scene=01` .. `04` | Inspects opening loader/hero reveal stages directly |
 
 ---
 
@@ -209,7 +211,16 @@ SILICON is a **non-commercial digital documentary**. Attribution records, source
 
 ---
 
-## Future Deployment
+## Deployment (GitHub Pages)
 
-- **Hosting Status:** Pending public static hosting deployment.
-- **Production Bundle:** Built deterministically to `dist/` via `npm run build` as a static client-side single-page web application with zero server-side secrets.
+- **Target Public URL:** `https://BOSU2905.github.io/SILICON/`
+- **Vite Base Path:** `base: '/SILICON/'` configured in [`vite.config.ts`](./vite.config.ts) with runtime asset and app links resolved cleanly through `import.meta.env.BASE_URL`.
+- **Workflow Configuration:** [`deploy.yml`](./.github/workflows/deploy.yml) deploys automatically on pushes to `main` (and manually via `workflow_dispatch`) on Ubuntu using Node.js 24, `npm ci`, `npm run typecheck`, `npm run build`, `actions/configure-pages@v5`, `actions/upload-pages-artifact@v3`, and `actions/deploy-pages@v4`.
+- **Current Release Status:**
+  - **Deployment Prepared:** Completed in local repository (`vite.config.ts`, `BASE_URL` routing/media resolution, and `.github/workflows/deploy.yml`).
+  - **Deployment Workflow Executed:** Pending (requires repository owner commit/push to `main` and GitHub Pages `GitHub Actions` source activation).
+  - **Website Successfully Published:** Not yet live (public URL not active until the first GitHub Actions Pages run succeeds).
+- **One-Time GitHub Repository Setup (Owner Action Required):**
+  1. Open `BOSU2905/SILICON` → **Settings → Pages**.
+  2. Under **Build and deployment**, set **Source** to **GitHub Actions**.
+  3. After authorizing commit and push to `main` (or clicking **Run workflow** in the **Actions** tab under **Deploy SILICON to GitHub Pages**), monitor the run until `https://BOSU2905.github.io/SILICON/` publishes.

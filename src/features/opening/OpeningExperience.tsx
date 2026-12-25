@@ -146,6 +146,9 @@ export function OpeningExperience() {
     isProgrammaticScrollRef.current = true;
 
     const performRestore = () => {
+      if (currentChapterRef.current !== initialTargetChapter) {
+        return;
+      }
       ScrollTrigger.refresh();
       const targetY = resolveChapterAnchorY(initialTargetChapter);
       window.scrollTo({ top: targetY, behavior: 'auto' });
@@ -156,9 +159,14 @@ export function OpeningExperience() {
     });
 
     const settleTimer = window.setTimeout(() => {
+      if (currentChapterRef.current !== initialTargetChapter) {
+        return;
+      }
       performRestore();
       window.setTimeout(() => {
-        isProgrammaticScrollRef.current = false;
+        if (currentChapterRef.current === initialTargetChapter) {
+          isProgrammaticScrollRef.current = false;
+        }
       }, 280);
     }, 520);
 
@@ -166,7 +174,7 @@ export function OpeningExperience() {
       window.cancelAnimationFrame(raf1);
       window.clearTimeout(settleTimer);
     };
-  }, [initialTargetChapter, isProgrammaticScrollRef]);
+  }, [currentChapterRef, initialTargetChapter, isProgrammaticScrollRef]);
 
   // Recalculate ScrollTrigger coordinates cleanly once custom webfonts settle
   useEffect(() => {

@@ -17,6 +17,7 @@ import {
   ComputationalFieldCanvas,
   type ComputationalFieldState,
 } from './ComputationalFieldCanvas';
+import { resolveAppUrl } from '../../utils/publicUrl';
 import styles from './ChapterFiveNextFrontier.module.css';
 
 export interface ChapterFiveNextFrontierProps {
@@ -359,7 +360,7 @@ export default function ChapterFiveNextFrontier({
                     ← CHAPTER 04
                   </button>
                 ) : (
-                  <a href="/" className={styles.actionLink}>
+                  <a href={resolveAppUrl()} className={styles.actionLink}>
                     ← SILICON
                   </a>
                 )}
@@ -447,7 +448,7 @@ export default function ChapterFiveNextFrontier({
                     ← CHAPTER 04
                   </button>
                 ) : (
-                  <a href="/?prototype=04ab" className={styles.actionLink}>
+                  <a href={resolveAppUrl('?prototype=04ab')} className={styles.actionLink}>
                     ← CHAPTER 04
                   </a>
                 )}

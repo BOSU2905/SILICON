@@ -1,4 +1,5 @@
 import type { HardwareSpecimenConfig } from './annotationTypes';
+import { resolvePublicUrl } from '../../utils/publicUrl';
 
 /**
  * Empirically verified against centered `public/media/ch04/rtx-4090-fe-opt.glb`
@@ -11,8 +12,8 @@ export const RTX_4090_SPECIMEN_CONFIG: HardwareSpecimenConfig = {
   chapterLabel: 'CHAPTER 04 · THE ARCHITECTURE',
   title: 'GEFORCE RTX 4090',
   subtitle: 'FOUNDERS EDITION / ADA LOVELACE',
-  modelUrl: '/media/ch04/rtx-4090-fe-opt.glb',
-  fallbackImageUrl: '/media/ch04/rtx-4090-fe-fallback.webp',
+  modelUrl: resolvePublicUrl('media/ch04/rtx-4090-fe-opt.glb'),
+  fallbackImageUrl: resolvePublicUrl('media/ch04/rtx-4090-fe-fallback.webp'),
   fallbackAlt: 'GeForce RTX 4090 Founders Edition exterior hardware assembly',
   stageAriaLabel: 'GeForce RTX 4090 Interactive 3D Stage',
   loadingLabel: 'INITIALIZING RTX 4090 HARDWARE…',
