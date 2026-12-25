@@ -43,7 +43,7 @@ export const RTX_4090_SPECIMEN_CONFIG: HardwareSpecimenConfig = {
       shortLabel: 'FAN',
       title: 'FAN ASSEMBLY',
       description:
-      'Dual opposing axial fans arranged to draw cool air across the shroud and exhaust heated air through the flow   through opening.',
+        'Dual opposing axial fans arranged to draw cool air across the shroud and exhaust heated air through the flow   through opening.',
       componentNodeName: 'Fan_Back_main_material_0',
       anchor: [0.668, 0.072, 0.137],
       calloutOffset: [255, -165],
@@ -67,7 +67,7 @@ export const RTX_4090_SPECIMEN_CONFIG: HardwareSpecimenConfig = {
       shortLabel: 'X-FRAME',
       title: 'TITANIUM X-FRAME',
       description:
-      'Structural metallic exoskeleton bracing the full length cooling assembly while shaping directional airflow channels.',
+        'Structural metallic exoskeleton bracing the full length cooling assembly while shaping directional airflow channels.',
       componentNodeName: 'Metal_Case_main_material_0',
       anchor: [0.06, 0.13, 0.18],
       calloutOffset: [240, -200],
@@ -79,7 +79,7 @@ export const RTX_4090_SPECIMEN_CONFIG: HardwareSpecimenConfig = {
       shortLabel: 'PCIE',
       title: 'PCIE CONNECTOR',
       description:
-      'High speed host interface edge connector linking the graphics board directly to the system motherboard bus.',
+        'High speed host interface edge connector linking the graphics board directly to the system motherboard bus.',
       componentNodeName: 'PCB_main_material_0',
       anchor: [-0.17, 0.34, -0.382],
       calloutOffset: [-210, -100],
@@ -91,11 +91,23 @@ export const RTX_4090_SPECIMEN_CONFIG: HardwareSpecimenConfig = {
       shortLabel: 'POWER',
       title: 'POWER CONNECTOR',
       description:
-      "Centralized top edge power input header delivering regulated electrical current to the board's voltage delivery stage.",
+        "Centralized top edge power input header delivering regulated electrical current to the board's voltage delivery stage.",
       componentNodeName: 'Pin_Connector_main_material_0',
       anchor: [0.208, -0.088, 0.484],
       calloutOffset: [195, 175],
       align: 'right',
+    },
+    {
+      id: 'display-outputs',
+      indexLabel: '06',
+      shortLabel: 'DISPLAY OUTPUTS',
+      title: 'DISPLAY OUTPUTS',
+      description:
+        'Rear video output ports (three DisplayPort 1.4a and one HDMI 2.1a) transmitting the rendered image signal from the RTX 4090 to external displays.',
+      componentNodeName: 'IO_Plate_main_material_0',
+      anchor: [-1.045, 0.235, 0.14],
+      calloutOffset: [-215, -120],
+      align: 'left',
     },
   ],
 };

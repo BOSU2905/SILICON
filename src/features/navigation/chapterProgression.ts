@@ -1,4 +1,6 @@
-export type ChapterId = 'hero' | 'ch01' | 'ch02' | 'ch03' | 'ch04';
+import { isValidWorldId } from '../chapterFive3D/worldTypes';
+
+export type ChapterId = 'hero' | 'ch01' | 'ch02' | 'ch03' | 'ch04' | 'ch05';
 
 export const CHAPTER_ORDER: readonly ChapterId[] = [
   'hero',
@@ -6,6 +8,7 @@ export const CHAPTER_ORDER: readonly ChapterId[] = [
   'ch02',
   'ch03',
   'ch04',
+  'ch05',
 ];
 
 export const CHAPTER_HASH: Record<ChapterId, string> = {
@@ -14,6 +17,7 @@ export const CHAPTER_HASH: Record<ChapterId, string> = {
   ch02: '#chapter-02-minds-behind',
   ch03: '#chapter-03-evolution',
   ch04: '#chapter-04-threshold',
+  ch05: '#chapter-05-next-frontier',
 };
 
 export const PROGRESSION_STORAGE_KEY = 'silicon.progression.v1';
@@ -28,6 +32,7 @@ export interface InitialNavigationResolution {
   readonly targetChapter: ChapterId;
   readonly wasRedirected: boolean;
   readonly normalizedUrl: string;
+  readonly resolvedState: PersistedProgressionState;
 }
 
 const VALID_CHAPTER_SET = new Set<ChapterId>(CHAPTER_ORDER);
@@ -111,6 +116,17 @@ export function normalizeChapterToken(raw: string | null | undefined): ChapterId
   ) {
     return 'ch04';
   }
+  if (
+    normalized === 'ch05' ||
+    normalized === '05' ||
+    normalized === '5' ||
+    normalized === 'chapter-05' ||
+    normalized === 'chapter-05-next-frontier' ||
+    normalized === 'next-frontier' ||
+    normalized === '05a'
+  ) {
+    return 'ch05';
+  }
   return null;
 }
 
@@ -124,6 +140,10 @@ export function parseRequestedChapterFromLocation(loc: {
     return fromQuery;
   }
 
+  if (params.has('ch05')) {
+    return 'ch05';
+  }
+
   if (params.has('ch03')) {
     return 'ch03';
   }
@@ -133,7 +153,32 @@ export function parseRequestedChapterFromLocation(loc: {
     return fromHash;
   }
 
+  const worldParam = params.get('world');
+  if (isValidWorldId(worldParam)) {
+    return 'ch05';
+  }
+
   return null;
+}
+
+export function unlockProgressionThroughChapter(
+  state: PersistedProgressionState,
+  target: ChapterId,
+): PersistedProgressionState {
+  const targetRank = chapterRank(target);
+  const completedSet = new Set<ChapterId>(state.completedChapters);
+  for (let i = 0; i < targetRank; i += 1) {
+    completedSet.add(CHAPTER_ORDER[i]);
+  }
+  const orderedCompleted = CHAPTER_ORDER.filter((ch) => completedSet.has(ch));
+  const highestRank = Math.max(chapterRank(state.highestUnlockedChapter), targetRank);
+  const highestUnlockedChapter = CHAPTER_ORDER[highestRank] ?? target;
+
+  return sanitizeProgressionState({
+    currentChapter: target,
+    highestUnlockedChapter,
+    completedChapters: orderedCompleted,
+  });
 }
 
 export function sanitizeProgressionState(
@@ -236,6 +281,17 @@ export function buildNormalizedUrl(
     if (targetChapter !== 'ch03') {
       params.delete('ch03');
     }
+    if (targetChapter !== 'ch05') {
+      params.delete('world');
+      params.delete('ch05');
+    }
+  } else if (targetChapter !== 'ch05') {
+    params.delete('world');
+    params.delete('ch05');
+  }
+  const worldParam = params.get('world');
+  if (targetChapter === 'ch05' && worldParam && !isValidWorldId(worldParam)) {
+    params.delete('world');
   }
   const query = params.toString();
   const hash = CHAPTER_HASH[targetChapter];
@@ -249,25 +305,26 @@ export function resolveInitialNavigation(
   const requested = parseRequestedChapterFromLocation(loc);
 
   if (requested) {
-    if (isChapterUnlocked(requested, persisted.highestUnlockedChapter)) {
-      return {
-        targetChapter: requested,
-        wasRedirected: false,
-        normalizedUrl: buildNormalizedUrl(loc, requested, false),
-      };
-    }
+    const resolvedState = isChapterUnlocked(requested, persisted.highestUnlockedChapter)
+      ? sanitizeProgressionState({
+          ...persisted,
+          currentChapter: requested,
+        })
+      : unlockProgressionThroughChapter(persisted, requested);
 
-    const fallbackChapter = persisted.highestUnlockedChapter;
     return {
-      targetChapter: fallbackChapter,
-      wasRedirected: true,
-      normalizedUrl: buildNormalizedUrl(loc, fallbackChapter, true),
+      targetChapter: requested,
+      wasRedirected: false,
+      normalizedUrl: buildNormalizedUrl(loc, requested, false),
+      resolvedState,
     };
   }
 
+  const fallbackState = sanitizeProgressionState(persisted);
   return {
-    targetChapter: persisted.currentChapter,
+    targetChapter: fallbackState.currentChapter,
     wasRedirected: false,
-    normalizedUrl: buildNormalizedUrl(loc, persisted.currentChapter, false),
+    normalizedUrl: buildNormalizedUrl(loc, fallbackState.currentChapter, false),
+    resolvedState: fallbackState,
   };
 }

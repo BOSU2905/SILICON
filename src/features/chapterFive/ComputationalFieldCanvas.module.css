@@ -1,0 +1,41 @@
+.fieldHost {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(
+    ellipse 78% 72% at 68% 48%,
+    rgba(24, 26, 32, 0.56) 0%,
+    rgba(9, 9, 11, 0.96) 72%,
+    #050507 100%
+  );
+  pointer-events: none;
+}
+
+.canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.svgOverlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.interpretationCaption {
+  position: absolute;
+  right: clamp(1.5rem, 3.2vw, 3rem);
+  bottom: clamp(4.6rem, 8.2vh, 5.8rem);
+  margin: 0;
+  font-family: var(--font-tech);
+  font-size: 0.72rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  pointer-events: none;
+}

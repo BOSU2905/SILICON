@@ -27,6 +27,9 @@ import styles from './OpeningExperience.module.css';
 const ChapterFourPrototypeFoundation = lazy(
   () => import('../chapterFourPrototype/ChapterFourPrototypeFoundation'),
 );
+const ChapterFiveWorldsStage = lazy(
+  () => import('../chapterFive3D/ChapterFiveWorldsStage'),
+);
 
 export function OpeningExperience() {
   const containerRef = useRef<HTMLDivElement>(null);
@@ -70,11 +73,19 @@ export function OpeningExperience() {
   const [isCh03TransitionActive, setIsCh03TransitionActive] = useState(false);
   const [isCh03DissolveActive, setIsCh03DissolveActive] = useState(false);
   const [isCh04TransitionActive, setIsCh04TransitionActive] = useState(false);
-  const [isCh04ReadyToReveal, setIsCh04ReadyToReveal] = useState(false);
+  const [isCh04ReadyToReveal, setIsCh04ReadyToReveal] = useState(
+    () => initialTargetChapter === 'ch04',
+  );
+  const [isCh05TransitionActive, setIsCh05TransitionActive] = useState(false);
+  const [isCh05Exiting, setIsCh05Exiting] = useState(false);
+  const [ch05EntryNonce, setCh05EntryNonce] = useState(0);
   const [ch04EntryMode, setCh04EntryMode] = useState<'standard' | 'fan-portal'>('standard');
   const [ch04PortalNonce, setCh04PortalNonce] = useState(0);
   const ch04SectionRef = useRef<HTMLElement>(null);
   const ch04PrewarmedRef = useRef(false);
+  const ch05SectionRef = useRef<HTMLElement>(null);
+  const ch05TransitionWrapRef = useRef<HTMLDivElement>(null);
+  const ch05PrewarmedRef = useRef(false);
 
   const isCh01TransitionActiveRef = useRef<boolean>(false);
   const activeSceneRef = useRef<OpeningSceneId>(activeScene);
@@ -647,6 +658,49 @@ export function OpeningExperience() {
   const ch02Unlocked = isChapterUnlocked('ch02', highestUnlockedChapter);
   const ch03Unlocked = isChapterUnlocked('ch03', highestUnlockedChapter);
   const ch04Unlocked = isChapterUnlocked('ch04', highestUnlockedChapter);
+  const ch05Unlocked = isChapterUnlocked('ch05', highestUnlockedChapter);
+
+  const handleNavigateToChapterFive = useCallback(() => {
+    completeChapterRef.current('ch04');
+    setCh05EntryNonce((n) => n + 1);
+    setIsCh05TransitionActive(true);
+  }, []);
+
+  const handleExitChapterFive = useCallback(
+    (target: 'ch04' | 'hero') => {
+      // Unmount Chapter 05B WebGL cleanly before waking Chapter 04 WebGL
+      setIsCh05Exiting(true);
+      const behavior: ScrollBehavior = isReducedMotion ? 'auto' : 'smooth';
+      window.requestAnimationFrame(() => {
+        window.requestAnimationFrame(() => {
+          navigateToChapter(target, behavior);
+          setIsCh05Exiting(false);
+        });
+      });
+    },
+    [isReducedMotion, navigateToChapter],
+  );
+
+  const handleLazyChapterMounted = useCallback(
+    (chapter: 'ch04' | 'ch05') => {
+      if (
+        initialTargetChapter !== chapter ||
+        currentChapterRef.current !== chapter
+      ) {
+        return;
+      }
+      isProgrammaticScrollRef.current = true;
+      window.requestAnimationFrame(() => {
+        ScrollTrigger.refresh();
+        const targetY = resolveChapterAnchorY(chapter);
+        window.scrollTo({ top: targetY, behavior: 'auto' });
+        window.setTimeout(() => {
+          isProgrammaticScrollRef.current = false;
+        }, 220);
+      });
+    },
+    [currentChapterRef, initialTargetChapter, isProgrammaticScrollRef],
+  );
 
   // Idle-prewarm Chapter 04 JS chunk & RTX 4090 GLB strictly after entering Chapter 03
   // so Hero / Chapters 01–02 stay zero-overhead and Portal entry avoids cold decode stalls.
@@ -679,8 +733,29 @@ export function OpeningExperience() {
     };
   }, [ch03Unlocked, currentChapter]);
 
+  // Idle-prewarm Chapter 05 chunk once visitor reaches Chapter 04
   useEffect(() => {
-    if (!ch04Unlocked || isCh04ReadyToReveal || isCh04TransitionActive) {
+    if (!ch04Unlocked || currentChapter !== 'ch04' || ch05PrewarmedRef.current) {
+      return;
+    }
+    let cancelled = false;
+    const prewarmCh05 = () => {
+      if (cancelled || ch05PrewarmedRef.current) {
+        return;
+      }
+      ch05PrewarmedRef.current = true;
+      void import('../chapterFive3D/ChapterFiveWorldsStage');
+    };
+    const timerId = window.setTimeout(prewarmCh05, 450);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timerId);
+    };
+  }, [ch04Unlocked, currentChapter]);
+
+  // Bidirectional Chapter 04 observer: wakes Ch04 when restored or scrolled back from Ch05
+  useEffect(() => {
+    if (!ch04Unlocked || isCh04TransitionActive || isCh05TransitionActive) {
       return;
     }
     const target = ch04SectionRef.current;
@@ -690,19 +765,79 @@ export function OpeningExperience() {
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.25) {
-            setIsCh04ReadyToReveal(true);
-            setActiveChapterRef.current('ch04');
+          if (entry.isIntersecting && entry.intersectionRatio >= 0.35) {
+            if (!isCh04ReadyToReveal) {
+              setIsCh04ReadyToReveal(true);
+            }
+            if (currentChapterRef.current !== 'ch04' && !isProgrammaticScrollRef.current) {
+              setActiveChapterRef.current('ch04');
+            }
           }
         }
       },
-      { threshold: 0.25 },
+      { threshold: 0.35 },
     );
     observer.observe(target);
     return () => {
       observer.disconnect();
     };
-  }, [ch04Unlocked, isCh04ReadyToReveal, isCh04TransitionActive]);
+  }, [
+    ch04Unlocked,
+    currentChapterRef,
+    isCh04ReadyToReveal,
+    isCh04TransitionActive,
+    isCh05TransitionActive,
+    isProgrammaticScrollRef,
+  ]);
+
+  // Chapter 04 -> Chapter 05 shared ChapterTransition wipe orchestration
+  useGSAP(
+    () => {
+      if (!isCh05TransitionActive) {
+        return;
+      }
+      const wrap = ch05TransitionWrapRef.current;
+      if (!wrap) {
+        navigateToChapter('ch05', 'auto');
+        setIsCh05TransitionActive(false);
+        return;
+      }
+
+      const fadeInDur = isReducedMotion ? 0.14 : 0.42;
+      const holdDur = isReducedMotion ? 0.14 : 0.48;
+      const fadeOutDur = isReducedMotion ? 0.14 : 0.45;
+
+      const tl = gsap.timeline({
+        onComplete: () => {
+          setIsCh05TransitionActive(false);
+          window.requestAnimationFrame(() => {
+            document
+              .getElementById('chapter-05-next-frontier')
+              ?.focus({ preventScroll: true });
+          });
+        },
+      });
+
+      tl.fromTo(
+        wrap,
+        { opacity: 0 },
+        { opacity: 1, duration: fadeInDur, ease: 'power2.out' },
+      )
+        .call(() => {
+          navigateToChapter('ch05', 'auto');
+          window.requestAnimationFrame(() => {
+            ScrollTrigger.refresh();
+          });
+        })
+        .to(wrap, { opacity: 1, duration: holdDur })
+        .to(wrap, { opacity: 0, duration: fadeOutDur, ease: 'power2.inOut' });
+
+      return () => {
+        tl.kill();
+      };
+    },
+    { dependencies: [isCh05TransitionActive, isReducedMotion] },
+  );
 
   return (
     <div
@@ -799,29 +934,119 @@ export function OpeningExperience() {
             tabIndex={-1}
             data-chapter="04"
             aria-label="Chapter 04 — The Architecture"
-            inert={isCh04TransitionActive}
-            aria-hidden={isCh04TransitionActive ? true : undefined}
+            inert={isCh04TransitionActive || isCh05TransitionActive}
+            aria-hidden={isCh04TransitionActive || isCh05TransitionActive ? true : undefined}
             style={{ position: 'relative', width: '100%', minHeight: '100dvh', outline: 'none' }}
           >
-            <Suspense fallback={null}>
+            <Suspense
+              fallback={
+                <div
+                  style={{
+                    width: '100%',
+                    height: '100dvh',
+                    display: 'grid',
+                    placeItems: 'center',
+                    backgroundColor: '#050507',
+                    color: '#9ca3af',
+                    fontFamily: 'var(--font-tech)',
+                    fontSize: '0.76rem',
+                    letterSpacing: '0.18em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  INITIALIZING HARDWARE STAGE…
+                </div>
+              }
+            >
               <ChapterFourPrototypeFoundation
                 embedded
                 entryMode={ch04EntryMode}
                 portalEntryNonce={ch04PortalNonce}
+                suspendWebGL={currentChapter === 'ch05' && !isCh04TransitionActive}
                 activeInFlow={
-                  isCh04ReadyToReveal ||
-                  (!isCh04TransitionActive &&
-                    (currentChapter === 'ch04' || initialTargetChapter === 'ch04'))
+                  currentChapter !== 'ch05' &&
+                  (isCh04ReadyToReveal ||
+                    (!isCh04TransitionActive &&
+                      (currentChapter === 'ch04' || initialTargetChapter === 'ch04')))
                 }
                 reducedMotionOverride={isReducedMotion}
+                onReadyMount={() => handleLazyChapterMounted('ch04')}
                 onNavigatePreviousChapter={() =>
                   navigateToChapter('ch03', isReducedMotion ? 'auto' : 'smooth')
                 }
+                onNavigateNextChapter={handleNavigateToChapterFive}
+              />
+            </Suspense>
+          </section>
+        ) : null}
+
+        {ch05Unlocked ? (
+          <section
+            ref={ch05SectionRef}
+            id="chapter-05-next-frontier"
+            tabIndex={-1}
+            data-chapter="05"
+            aria-label="Chapter 05 — The Next Frontier"
+            inert={isCh05TransitionActive}
+            aria-hidden={isCh05TransitionActive ? true : undefined}
+            style={{ position: 'relative', width: '100%', minHeight: '100dvh', outline: 'none' }}
+          >
+            <Suspense
+              fallback={
+                <div
+                  style={{
+                    width: '100%',
+                    height: '100dvh',
+                    display: 'grid',
+                    placeItems: 'center',
+                    backgroundColor: '#050507',
+                    color: '#9ca3af',
+                    fontFamily: 'var(--font-tech)',
+                    fontSize: '0.76rem',
+                    letterSpacing: '0.18em',
+                    textTransform: 'uppercase',
+                  }}
+                >
+                  INITIALIZING COMPUTATIONAL WORLDS…
+                </div>
+              }
+            >
+              <ChapterFiveWorldsStage
+                embedded
+                entryNonce={ch05EntryNonce}
+                suspendWebGL={
+                  currentChapter !== 'ch05' ||
+                  isCh05TransitionActive ||
+                  isCh05Exiting
+                }
+                reducedMotionOverride={isReducedMotion}
+                onReadyMount={() => handleLazyChapterMounted('ch05')}
+                onChapterEnter={() => setActiveChapter('ch05')}
+                onNavigatePreviousChapter={() => handleExitChapterFive('ch04')}
+                onReturnToOpening={() => handleExitChapterFive('hero')}
               />
             </Suspense>
           </section>
         ) : null}
       </main>
+
+      {isCh05TransitionActive ? (
+        <div
+          ref={ch05TransitionWrapRef}
+          className={styles.ch05TransitionOverlay}
+          role="status"
+          aria-live="polite"
+          aria-label="Entering Chapter 05 — The Next Frontier"
+          data-ch05-transition-overlay
+        >
+          <ChapterTransition
+            chapterLabel="CHAPTER 05"
+            title="THE NEXT FRONTIER"
+            dataAttr="ch05"
+            isBlocking
+          />
+        </div>
+      ) : null}
 
       <ChapterThreeDissolveOverlay
         active={isCh03DissolveActive}

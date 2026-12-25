@@ -42,3 +42,26 @@ body {
   outline: 2px solid var(--accent-silver);
   outline-offset: 3px;
 }
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  html.silicon-custom-cursor.silicon-custom-cursor.silicon-custom-cursor,
+  html.silicon-custom-cursor.silicon-custom-cursor.silicon-custom-cursor * {
+    cursor: none !important;
+  }
+
+  html.silicon-custom-cursor.silicon-custom-cursor.silicon-custom-cursor
+    :is(
+      input:not([type='button']):not([type='submit']):not([type='reset']):not([type='checkbox']):not([type='radio']):not([type='range']),
+      textarea,
+      [contenteditable='true'],
+      [contenteditable=''],
+      [contenteditable='true'] *,
+      [contenteditable=''] *
+    ) {
+    cursor: text !important;
+  }
+
+  html.silicon-custom-cursor.silicon-custom-cursor.silicon-custom-cursor select {
+    cursor: auto !important;
+  }
+}

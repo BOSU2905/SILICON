@@ -1,6 +1,5 @@
 import {
   Component,
-  Fragment,
   useCallback,
   useEffect,
   useLayoutEffect,
@@ -10,6 +9,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useGSAP } from '@gsap/react';
+import { useGLTF } from '@react-three/drei';
 import { gsap } from '../../motion/gsapSetup';
 import type {
   AnnotationProjectionFrame,
@@ -45,6 +45,7 @@ import styles from './ChapterFourPrototypeFoundation.module.css';
 
 interface BoundaryProps {
   readonly children: ReactNode;
+  readonly resetKey?: number;
   readonly onErrorFallback: () => void;
 }
 
@@ -57,6 +58,12 @@ class ViewerErrorBoundary extends Component<BoundaryProps, BoundaryState> {
 
   public static getDerivedStateFromError(): BoundaryState {
     return { hasError: true };
+  }
+
+  public componentDidUpdate(prevProps: BoundaryProps): void {
+    if (this.state.hasError && prevProps.resetKey !== this.props.resetKey) {
+      this.setState({ hasError: false });
+    }
   }
 
   public componentDidCatch(_error: Error, _info: ErrorInfo): void {
@@ -74,10 +81,13 @@ class ViewerErrorBoundary extends Component<BoundaryProps, BoundaryState> {
 export interface ChapterFourPrototypeProps {
   readonly embedded?: boolean;
   readonly activeInFlow?: boolean;
+  readonly suspendWebGL?: boolean;
   readonly entryMode?: 'standard' | 'fan-portal';
   readonly portalEntryNonce?: number;
   readonly reducedMotionOverride?: boolean;
+  readonly onReadyMount?: () => void;
   readonly onNavigatePreviousChapter?: () => void;
+  readonly onNavigateNextChapter?: () => void;
 }
 
 type EntrancePhase = 'waiting' | 'playing' | 'done';
@@ -92,7 +102,7 @@ const VIEW_ORDER: readonly ChapterFourViewId[] = ['exterior', 'pcb', 'silicon'];
 
 const VIEW_LABELS: Record<ChapterFourViewId, string> = {
   exterior: 'EXTERIOR',
-  pcb: 'GPU ARCHITECTURE',
+  pcb: 'ARCHITECTURE',
   silicon: 'INSIDE THE SILICON',
 };
 
@@ -108,13 +118,23 @@ function formatSignedDeg(deg: number): string {
 export default function ChapterFourPrototypeFoundation({
   embedded = false,
   activeInFlow = true,
+  suspendWebGL = false,
   entryMode = 'standard',
   portalEntryNonce = 0,
   reducedMotionOverride,
+  onReadyMount,
   onNavigatePreviousChapter,
+  onNavigateNextChapter,
 }: ChapterFourPrototypeProps = {}) {
   const [activeViewId, setActiveViewId] = useState<ChapterFourViewId>('exterior');
   const [isSiliconPlaying, setIsSiliconPlaying] = useState(false);
+
+  const onReadyMountRef = useRef(onReadyMount);
+  onReadyMountRef.current = onReadyMount;
+
+  useEffect(() => {
+    onReadyMountRef.current?.();
+  }, []);
 
   const isSiliconView = activeViewId === 'silicon';
   const specimen: HardwareSpecimenConfig | null = isSiliconView ? null : SPECIMENS[activeViewId];
@@ -158,10 +178,24 @@ export default function ChapterFourPrototypeFoundation({
     !reducedMotion &&
     !isTransitioningSpecimen &&
     (activeInFlow || (entryMode === 'fan-portal' && modelReady));
+  const [canvasMountAllowed, setCanvasMountAllowed] = useState(!suspendWebGL);
+  const [viewerResetKey, setViewerResetKey] = useState(0);
   const canvasFanAnimationActive = isSiliconView
     ? isSiliconPlaying && !reducedMotion && !isTransitioningSpecimen && modelReady
     : fanAnimationActive;
-  const showFallback = forceFallback || !webglAvailable || canvasFailed;
+  const webglUnsupported = forceFallback || !webglAvailable;
+  const hasRecoverableError = canvasFailed && webglAvailable && !forceFallback;
+  const showFallback = webglUnsupported || canvasFailed;
+  const effectiveSuspend = suspendWebGL || !canvasMountAllowed;
+  const loadState = effectiveSuspend
+    ? 'suspended'
+    : webglUnsupported
+      ? 'fallback'
+      : canvasFailed
+        ? 'error'
+        : modelReady
+          ? 'ready'
+          : 'loading';
   const activeMobileAnnotation =
     specimen?.annotations.find((a) => a.id === (pinnedId ?? hoveredId)) ?? null;
 
@@ -184,6 +218,9 @@ export default function ChapterFourPrototypeFoundation({
   const waitingForIncomingReadyRef = useRef(false);
   const transitionTargetIdRef = useRef<ChapterFourViewId | null>(null);
   const memRefreshTimerRef = useRef<number | null>(null);
+  const wasSuspendedRef = useRef(suspendWebGL);
+  const suspendWebGLRef = useRef(suspendWebGL);
+  suspendWebGLRef.current = suspendWebGL;
 
   // Direct DOM refs for live X / Y coordinate updates (zero React re-renders during orbit or reset)
   const coordXRef = useRef<HTMLSpanElement>(null);
@@ -207,6 +244,64 @@ export default function ChapterFourPrototypeFoundation({
       syncMemoryAttributes();
     }, 160);
   }, [syncMemoryAttributes]);
+
+  const handleRetryThreeD = useCallback(() => {
+    useGLTF.clear(RTX_4090_SPECIMEN_CONFIG.modelUrl);
+    useGLTF.clear(GPU_PCB_SPECIMEN_CONFIG.modelUrl);
+    setWebglAvailable(detectWebGLSupport());
+    setCanvasFailed(false);
+    setModelReady(false);
+    wasSuspendedRef.current = false;
+    entrancePlayedRef.current = false;
+    setEntrancePhase('waiting');
+    setViewerResetKey((k) => k + 1);
+  }, []);
+
+  useEffect(() => {
+    if (suspendWebGL) {
+      wasSuspendedRef.current = true;
+      setCanvasMountAllowed(false);
+      entranceTimelineRef.current?.kill();
+      entranceTimelineRef.current = null;
+      controllerRef.current?.cancelResetAnimation();
+      specimenTimelineRef.current?.kill();
+      specimenTimelineRef.current = null;
+      controllerRef.current = null;
+      waitingForIncomingReadyRef.current = false;
+      transitionTargetIdRef.current = null;
+      setPinnedId(null);
+      setHoveredId(null);
+      setIsSiliconPlaying(false);
+      setIsResetting(false);
+      setIsTransitioningSpecimen(false);
+      setModelReady(false);
+      setEntrancePhase('waiting');
+      return;
+    }
+
+    if (!wasSuspendedRef.current) {
+      setCanvasMountAllowed(true);
+      return;
+    }
+
+    let rafA = 0;
+    let rafB = 0;
+    rafA = window.requestAnimationFrame(() => {
+      rafB = window.requestAnimationFrame(() => {
+        if (canvasFailed && !webglUnsupported) {
+          useGLTF.clear(RTX_4090_SPECIMEN_CONFIG.modelUrl);
+          useGLTF.clear(GPU_PCB_SPECIMEN_CONFIG.modelUrl);
+          setCanvasFailed(false);
+          setViewerResetKey((k) => k + 1);
+        }
+        setCanvasMountAllowed(true);
+      });
+    });
+    return () => {
+      window.cancelAnimationFrame(rafA);
+      window.cancelAnimationFrame(rafB);
+    };
+  }, [suspendWebGL, canvasFailed, webglUnsupported]);
 
   useEffect(() => {
     return () => {
@@ -241,14 +336,10 @@ export default function ChapterFourPrototypeFoundation({
     return () => mq.removeEventListener('change', sync);
   }, []);
 
-  // Keyboard Escape: skips intro when playing, or dismisses pinned annotation in 3D view
+  // Keyboard Escape dismisses pinned annotation in 3D view
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (event.key !== 'Escape') {
-        return;
-      }
-      if (entrancePhase === 'playing' && entranceTimelineRef.current) {
-        entranceTimelineRef.current.progress(1);
         return;
       }
       if (activeViewIdRef.current !== 'silicon') {
@@ -301,10 +392,18 @@ export default function ChapterFourPrototypeFoundation({
     projectionHandleRef.current?.updateProjections(frame);
   }, []);
 
-  // Sync overlay cleanly whenever modelReady or specimen switches after mount
+  // Sync overlay & clear residual transition opacity whenever modelReady, specimen, or settled transition updates
   useEffect(() => {
     if (showFallback || isSiliconView || !modelReady || !specimen) {
       return;
+    }
+    if (!isTransitioningSpecimen && entrancePhase === 'done') {
+      const pinElements = stageRootRef.current?.querySelectorAll<HTMLElement>('[data-ch04-pin]');
+      if (pinElements) {
+        for (const pin of pinElements) {
+          pin.style.removeProperty('opacity');
+        }
+      }
     }
     const cachedFrame = latestProjectionFrameRef.current;
     if (cachedFrame && cachedFrame.specimenId === specimen.specimenId) {
@@ -312,9 +411,10 @@ export default function ChapterFourPrototypeFoundation({
     }
     const rafId = requestAnimationFrame(() => {
       controllerRef.current?.forceProjectAnnotations();
+      controllerRef.current?.invalidateFrame();
     });
     return () => cancelAnimationFrame(rafId);
-  }, [showFallback, isSiliconView, modelReady, specimen]);
+  }, [showFallback, isSiliconView, modelReady, specimen, isTransitioningSpecimen, entrancePhase]);
 
   // Pre-stage close-up fan portal view behind the transition curtain on every Chapter 03 -> 04 entry
   useLayoutEffect(() => {
@@ -388,11 +488,47 @@ export default function ChapterFourPrototypeFoundation({
   useGSAP(
     () => {
       if (showFallback) {
+        wasSuspendedRef.current = false;
         entrancePlayedRef.current = true;
         setEntrancePhase('done');
         return;
       }
-      if (!specimen || !modelReady || !activeInFlow) {
+      if (effectiveSuspend || !specimen || !modelReady || !activeInFlow) {
+        return;
+      }
+      if (wasSuspendedRef.current) {
+        wasSuspendedRef.current = false;
+        entrancePlayedRef.current = true;
+        entranceRunsRef.current += 1;
+        const root = stageRootRef.current;
+        if (root) {
+          root.dataset.ch04EntranceRuns = String(entranceRunsRef.current);
+        }
+        const rig = controllerRef.current;
+        if (rig) {
+          rig.setSpecimenTransform(1, 0);
+          rig.setLightingScale(
+            specimen.lighting.env,
+            specimen.lighting.key,
+            specimen.lighting.rim,
+            specimen.lighting.counterRim,
+            specimen.lighting.shadowOpacity,
+          );
+          rig.setIntroCameraPose(specimen.heroCameraPos, specimen.heroCameraTarget);
+          rig.forceProjectAnnotations();
+          rig.invalidateFrame();
+        }
+        if (identityCopyRef.current) {
+          gsap.set(identityCopyRef.current, {
+            clipPath: 'inset(0 0% 0 0)',
+            y: 0,
+            opacity: 1,
+          });
+        }
+        if (canvasLayerRef.current) {
+          gsap.set(canvasLayerRef.current, { opacity: 1 });
+        }
+        setEntrancePhase('done');
         return;
       }
       if (entrancePlayedRef.current) {
@@ -558,6 +694,7 @@ export default function ChapterFourPrototypeFoundation({
     },
     {
       dependencies: [
+        effectiveSuspend,
         modelReady,
         activeInFlow,
         showFallback,
@@ -751,6 +888,7 @@ export default function ChapterFourPrototypeFoundation({
             opacity: 1,
             duration: 0.54,
             ease: 'power3.out',
+            clearProps: 'clipPath,transform,opacity',
           },
           0.12,
         );
@@ -761,8 +899,14 @@ export default function ChapterFourPrototypeFoundation({
         tl.fromTo(
           incomingPins,
           { opacity: 0 },
-          { opacity: 1, duration: 0.42, stagger: 0.06, ease: 'power2.out' },
-          0.42,
+          {
+            opacity: 1,
+            duration: 0.34,
+            stagger: 0.04,
+            ease: 'power2.out',
+            clearProps: 'opacity',
+          },
+          0.32,
         );
       }
     },
@@ -918,6 +1062,7 @@ export default function ChapterFourPrototypeFoundation({
             opacity: 1,
             duration: 0.78,
             ease: 'power3.out',
+            clearProps: 'clipPath,transform,opacity',
           },
           0.26,
         );
@@ -928,7 +1073,13 @@ export default function ChapterFourPrototypeFoundation({
         tl.fromTo(
           incomingPins,
           { opacity: 0 },
-          { opacity: 1, duration: 0.44, stagger: 0.075, ease: 'power2.out' },
+          {
+            opacity: 1,
+            duration: 0.44,
+            stagger: 0.075,
+            ease: 'power2.out',
+            clearProps: 'opacity',
+          },
           0.78,
         );
       }
@@ -1200,14 +1351,6 @@ export default function ChapterFourPrototypeFoundation({
     ],
   );
 
-  const handleSkipIntro = () => {
-    if (entranceTimelineRef.current) {
-      entranceTimelineRef.current.progress(1);
-    } else {
-      setEntrancePhase('done');
-    }
-  };
-
   const handleTogglePin = useCallback((id: string) => {
     setPinnedId((prev) => (prev === id ? null : id));
   }, []);
@@ -1225,6 +1368,7 @@ export default function ChapterFourPrototypeFoundation({
       data-ch04-specimen={activeViewId}
       data-ch04-view={activeViewId}
       data-ch04-ready={modelReady || showFallback ? 'true' : 'false'}
+      data-ch04-load-state={loadState}
       data-ch04-entrance={entrancePhase}
       data-ch04-entrance-runs={entranceRunsRef.current}
       data-ch04-resetting={isResetting ? 'true' : 'false'}
@@ -1243,7 +1387,7 @@ export default function ChapterFourPrototypeFoundation({
     >
       {/* Subtle monochrome engineering environment backdrop (ambient halo + grid + micro-dots) */}
       <EngineeringShowcaseBackdrop
-        active={activeInFlow && !showFallback}
+        active={activeInFlow && !showFallback && !effectiveSuspend}
         reducedMotion={reducedMotion}
       />
 
@@ -1263,12 +1407,35 @@ export default function ChapterFourPrototypeFoundation({
               height={900}
             />
             <figcaption className={styles.fallbackCaption}>
-              WebGL 3D inspection unavailable — displaying static {canvasSpecimen.selectorLabel.toLowerCase()}{' '}
-              reference plate ({canvasSpecimen.attributionText} · {canvasSpecimen.licenseLabel}).
+              {hasRecoverableError
+                ? `3D hardware asset failed to initialize — displaying static ${canvasSpecimen.selectorLabel.toLowerCase()} reference plate (${canvasSpecimen.attributionText} · ${canvasSpecimen.licenseLabel}).`
+                : `WebGL 3D inspection unavailable — displaying static ${canvasSpecimen.selectorLabel.toLowerCase()} reference plate (${canvasSpecimen.attributionText} · ${canvasSpecimen.licenseLabel}).`}
             </figcaption>
+            {hasRecoverableError && (
+              <button
+                type="button"
+                className={styles.fallbackRetryBtn}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  handleRetryThreeD();
+                }}
+                data-ch04-retry-3d
+              >
+                RETRY 3D VIEW
+              </button>
+            )}
           </figure>
+        ) : effectiveSuspend ? (
+          <div
+            className={styles.loadingOverlay}
+            data-ch04-webgl-suspended="true"
+            aria-hidden="true"
+          />
         ) : (
-          <ViewerErrorBoundary onErrorFallback={() => setCanvasFailed(true)}>
+          <ViewerErrorBoundary
+            resetKey={viewerResetKey}
+            onErrorFallback={() => setCanvasFailed(true)}
+          >
             <Rtx4090SceneCanvas
               specimen={canvasSpecimen}
               modelReady={modelReady}
@@ -1283,15 +1450,17 @@ export default function ChapterFourPrototypeFoundation({
               onProjectAnnotations={handleProjectAnnotations}
               onCameraChange={handleCameraChange}
               onContextLost={() => {
-                setWebglAvailable(false);
+                if (suspendWebGLRef.current) {
+                  return;
+                }
                 setCanvasFailed(true);
               }}
             />
           </ViewerErrorBoundary>
         )}
 
-        {!showFallback && !modelReady && (
-          <div className={styles.loadingOverlay} aria-live="polite">
+        {!showFallback && !effectiveSuspend && !modelReady && (
+          <div className={styles.loadingOverlay} aria-live="polite" data-ch04-loading>
             <span>{canvasSpecimen.loadingLabel}</span>
           </div>
         )}
@@ -1346,38 +1515,31 @@ export default function ChapterFourPrototypeFoundation({
           aria-label="Hardware Architecture View"
           onClick={(e) => e.stopPropagation()}
         >
-          {VIEW_ORDER.map((id, idx) => {
+          {VIEW_ORDER.map((id) => {
             const isSelected = activeViewId === id;
             const switchDisabled =
               !showFallback &&
               (entrancePhase !== 'done' || isTransitioningSpecimen || isResetting);
             return (
-              <Fragment key={id}>
-                {idx > 0 && (
-                  <span className={styles.specimenDivider} aria-hidden="true">
-                    /
-                  </span>
-                )}
-                <button
-                  type="button"
-                  role="tab"
-                  aria-selected={isSelected}
-                  className={`${styles.specimenBtn} ${isSelected ? styles.specimenBtnActive : ''
-                    }`}
-                  disabled={switchDisabled}
-                  onClick={() => handleSelectView(id)}
-                  data-ch04-specimen-switch={id}
-                >
-                  {VIEW_LABELS[id]}
-                </button>
-              </Fragment>
+              <button
+                key={id}
+                type="button"
+                role="tab"
+                aria-selected={isSelected}
+                className={`${styles.specimenBtn} ${isSelected ? styles.specimenBtnActive : ''}`}
+                disabled={switchDisabled}
+                onClick={() => handleSelectView(id)}
+                data-ch04-specimen-switch={id}
+              >
+                {VIEW_LABELS[id]}
+              </button>
             );
           })}
         </div>
       </header>
 
-      {/* Upper-Right Restrained Coordinates & Return Controls */}
-      <nav className={styles.utilityBar} aria-label="Showcase Controls" data-ch04-utility-bar>
+      {/* Upper-Right Restrained Coordinates & Reset Control */}
+      <div className={styles.utilityBar} aria-label="Viewport Controls" data-ch04-utility-bar>
         {!showFallback && !isSiliconView && (
           <>
             <div className={styles.coordReadout} data-ch04-coords aria-label="Camera Rotation">
@@ -1407,10 +1569,18 @@ export default function ChapterFourPrototypeFoundation({
             </button>
           </>
         )}
+      </div>
+
+      {/* Bottom-Right Chapter Transition Navigation */}
+      <nav
+        className={styles.chapterNavBar}
+        aria-label="Chapter Navigation"
+        data-ch04-chapter-nav
+      >
         {embedded && onNavigatePreviousChapter ? (
           <button
             type="button"
-            className={styles.utilityBtn}
+            className={styles.chapterNavBtn}
             onClick={(e) => {
               e.stopPropagation();
               specimenTimelineRef.current?.kill();
@@ -1425,9 +1595,27 @@ export default function ChapterFourPrototypeFoundation({
             ← CHAPTER 03
           </button>
         ) : (
-          <a href="/" className={styles.utilityLink}>
+          <a href="/" className={styles.chapterNavLink}>
             ← SILICON
           </a>
+        )}
+        {embedded && onNavigateNextChapter && (
+          <button
+            type="button"
+            className={`${styles.chapterNavBtn} ${styles.chapterNavBtnPrimary}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              specimenTimelineRef.current?.kill();
+              specimenTimelineRef.current = null;
+              controllerRef.current?.cancelResetAnimation();
+              setIsTransitioningSpecimen(false);
+              setIsResetting(false);
+              onNavigateNextChapter();
+            }}
+            data-ch04-next-chapter
+          >
+            CHAPTER 05 · THE NEXT FRONTIER →
+          </button>
         )}
       </nav>
 
@@ -1436,20 +1624,6 @@ export default function ChapterFourPrototypeFoundation({
         <div className={styles.mobileCaption} aria-live="polite">
           <span className={styles.mobileCaptionLabel}>{activeMobileAnnotation.title}</span>
           <p className={styles.mobileCaptionText}>{activeMobileAnnotation.description}</p>
-        </div>
-      )}
-
-      {/* Bottom-Right Temporary Intro Skip Only During Reveal */}
-      {entrancePhase === 'playing' && !showFallback && !isSiliconView && (
-        <div className={styles.bottomRightMeta} onClick={(e) => e.stopPropagation()}>
-          <button
-            type="button"
-            className={styles.skipIntroBtn}
-            onClick={handleSkipIntro}
-            data-ch04-skip-intro
-          >
-            SKIP INTRO · ESC
-          </button>
         </div>
       )}
     </main>

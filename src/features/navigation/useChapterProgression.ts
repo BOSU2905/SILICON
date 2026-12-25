@@ -11,6 +11,7 @@ import {
   parseRequestedChapterFromLocation,
   resolveInitialNavigation,
   savePersistedProgression,
+  unlockProgressionThroughChapter,
   type ChapterId,
   type PersistedProgressionState,
 } from './chapterProgression';
@@ -62,9 +63,16 @@ export function resolveChapterAnchorY(target: ChapterId): number {
       : 0;
   }
 
+  if (target === 'ch04') {
+    const el =
+      document.getElementById('chapter-04-threshold') ??
+      document.querySelector<HTMLElement>('[data-chapter="04"]');
+    return el ? Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY)) : 0;
+  }
+
   const el =
-    document.getElementById('chapter-04-threshold') ??
-    document.querySelector<HTMLElement>('[data-chapter="04"]');
+    document.getElementById('chapter-05-next-frontier') ??
+    document.querySelector<HTMLElement>('[data-chapter="05"]');
   return el ? Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY)) : 0;
 }
 
@@ -105,13 +113,11 @@ export function useChapterProgression(): ChapterProgressionController {
             targetChapter: 'hero' as ChapterId,
             wasRedirected: false,
             normalizedUrl: '',
+            resolvedState: persisted,
           };
 
     initialResolutionRef.current = {
-      persisted: {
-        ...persisted,
-        currentChapter: resolved.targetChapter,
-      },
+      persisted: resolved.resolvedState,
       targetChapter: resolved.targetChapter,
       wasRedirected: resolved.wasRedirected,
       normalizedUrl: resolved.normalizedUrl,
@@ -165,6 +171,17 @@ export function useChapterProgression(): ChapterProgressionController {
     if (initial.targetChapter === 'hero') {
       window.scrollTo(0, 0);
       scrollYRef.current = 0;
+    } else if (!redirectedInitialRef.current) {
+      redirectedInitialRef.current = true;
+      const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+      if (initial.normalizedUrl && currentFull !== initial.normalizedUrl) {
+        window.history.replaceState(
+          { chapter: initial.targetChapter },
+          '',
+          initial.normalizedUrl,
+        );
+      }
+      savePersistedProgression(stateRef.current);
     }
 
     if (initial.wasRedirected && !redirectedInitialRef.current) {
@@ -316,41 +333,30 @@ export function useChapterProgression(): ChapterProgressionController {
       handlingPopRef.current = true;
 
       try {
-        const highest = highestUnlockedRef.current;
         const requested = parseRequestedChapterFromLocation(window.location);
+        const resolvedTarget: ChapterId = requested ?? 'hero';
+        const prevChapter = currentChapterRef.current;
 
-        if (requested && !isChapterUnlocked(requested, highest)) {
-          // Block unauthorized bypass via Back/Forward or manual hash edit
-          const correctedUrl = buildNormalizedUrl(window.location, highest, true);
-          window.history.replaceState({ chapter: highest }, '', correctedUrl);
+        const nextState = isChapterUnlocked(
+          resolvedTarget,
+          highestUnlockedRef.current,
+        )
+          ? {
+              ...stateRef.current,
+              currentChapter: resolvedTarget,
+            }
+          : unlockProgressionThroughChapter(stateRef.current, resolvedTarget);
 
-          const updated: PersistedProgressionState = {
-            ...stateRef.current,
-            currentChapter: highest,
-          };
-          stateRef.current = updated;
-          currentChapterRef.current = highest;
-          setState(updated);
-          savePersistedProgression(updated);
+        stateRef.current = nextState;
+        currentChapterRef.current = nextState.currentChapter;
+        highestUnlockedRef.current = nextState.highestUnlockedChapter;
+        setState(nextState);
+        savePersistedProgression(nextState);
 
-          markProgrammaticScroll(550);
-          window.requestAnimationFrame(() => {
-            const y = resolveChapterAnchorY(highest);
-            window.scrollTo({ top: y, behavior: 'auto' });
-            scrollYRef.current = y;
-          });
+        // Intra-chapter world query transitions on ch05 must not yank scroll
+        if (resolvedTarget === 'ch05' && prevChapter === 'ch05') {
           return;
         }
-
-        const resolvedTarget: ChapterId = requested ?? 'hero';
-        const updated: PersistedProgressionState = {
-          ...stateRef.current,
-          currentChapter: resolvedTarget,
-        };
-        stateRef.current = updated;
-        currentChapterRef.current = resolvedTarget;
-        setState(updated);
-        savePersistedProgression(updated);
 
         markProgrammaticScroll(550);
         window.requestAnimationFrame(() => {

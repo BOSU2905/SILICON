@@ -176,4 +176,5 @@ documentation/
 
 ## 6. Root `README.md` Alignment Status
 
-- Repository root `README.md` (`c:\SILICON\README.md`, last updated in Task 09 and intentionally read-only during Task 11.2) reflects Layers 1–4 `APPROVED` and may be synced with Layer 5 `APPROVED v1.0` in a later authorized pass; Historical Source Policy (`03-editorial/HISTORICAL_SOURCE_POLICY.md`), Layer 6 validation, and prototype/frontend implementation remain unstarted.
+- Repository root `README.md` (`c:\SILICON\README.md`) was updated in Task 68 to accurately document the completed five-chapter interactive documentary build, verified `package.json` stack, prototype routes (`04ab`, `05a`, `05b`), performance engineering, and centralized asset attribution links ([research/ASSET_ATTRIBUTION_REGISTRY.md](./research/ASSET_ATTRIBUTION_REGISTRY.md)).
+- Normative governance and layer documents (`00-governance/`, `01-product/`, `02-design/`, `03-editorial/`, `04-architecture/`) retain their historical approval baselines; `03-editorial/HISTORICAL_SOURCE_POLICY.md` and formal Layer 6 user validation (`05-validation/PRODUCT_UNDERSTANDING_TEST.md`) remain uncreated as standalone normative files outside `documentation/research/`.

@@ -266,12 +266,16 @@ const SceneRigBridge = memo(function SceneRigBridge({
 
     const entries: MeshBvhEntry[] = [];
     group.traverse((obj) => {
-      if (!(obj instanceof THREE.Mesh) || !obj.geometry) {
+      if (!(obj instanceof THREE.Mesh) || obj instanceof THREE.InstancedMesh || !obj.geometry) {
         return;
       }
       let ancestor: THREE.Object3D | null = obj;
       while (ancestor && ancestor !== group) {
-        if (!ancestor.visible) {
+        if (
+          !ancestor.visible ||
+          ancestor.name === 'SiliconLogicalPipeline' ||
+          ancestor.userData?.excludeFromOcclusion === true
+        ) {
           return;
         }
         ancestor = ancestor.parent;
@@ -557,8 +561,19 @@ const SceneRigBridge = memo(function SceneRigBridge({
     const localMeshes: THREE.Vector3[][] = [];
 
     group.traverse((obj) => {
-      if (!(obj instanceof THREE.Mesh) || !obj.geometry) {
+      if (!(obj instanceof THREE.Mesh) || obj instanceof THREE.InstancedMesh || !obj.geometry) {
         return;
+      }
+      let ancestor: THREE.Object3D | null = obj;
+      while (ancestor && ancestor !== group) {
+        if (
+          !ancestor.visible ||
+          ancestor.name === 'SiliconLogicalPipeline' ||
+          ancestor.userData?.excludeFromOcclusion === true
+        ) {
+          return;
+        }
+        ancestor = ancestor.parent;
       }
       if (!obj.geometry.boundingBox) {
         obj.geometry.computeBoundingBox();
@@ -1224,6 +1239,8 @@ const SceneRigBridge = memo(function SceneRigBridge({
 
   useEffect(() => {
     if (!siliconMode) {
+      hullCacheRef.current = null;
+      meshCacheRef.current = null;
       restoreHighlightMaterials();
       prevVisibleMapRef.current.clear();
       lastProjectionSig.current = '';
@@ -1368,11 +1385,14 @@ export const Rtx4090SceneCanvas = memo(function Rtx4090SceneCanvas({
           ) : specimen?.id === 'pcb' ? (
             <GpuPcbModel modelUrl={specimen.modelUrl} onDiagnostics={onDiagnostics} />
           ) : null}
-          {siliconMode && modelReady && siliconStoryRef ? (
-            <SiliconPipeline3D storyRef={siliconStoryRef} reducedMotion={reducedMotion} />
-          ) : null}
         </Suspense>
       </group>
+
+      {siliconMode && modelReady && siliconStoryRef ? (
+        <group name="SiliconPipelineLayer" userData={{ excludeFromOcclusion: true }}>
+          <SiliconPipeline3D storyRef={siliconStoryRef} reducedMotion={reducedMotion} />
+        </group>
+      ) : null}
 
       <SceneRigBridge
         specimen={specimen}

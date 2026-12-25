@@ -95,7 +95,11 @@ export function HardwareAnnotationOverlay({
     const exclusions: Rect2D[] = [];
 
     if (stage) {
-      for (const selector of ['[data-ch04-header]', '[data-ch04-utility-bar]']) {
+      for (const selector of [
+        '[data-ch04-header]',
+        '[data-ch04-utility-bar]',
+        '[data-ch04-chapter-nav]',
+      ]) {
         const el = stage.querySelector<HTMLElement>(selector);
         if (!el) {
           continue;

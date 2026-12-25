@@ -1,0 +1,113 @@
+.compassDock {
+  position: relative;
+  z-index: 4;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+  pointer-events: none;
+}
+
+.compassBar {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  max-width: 100%;
+  padding: 0.18rem 0.55rem;
+  background-color: rgba(9, 9, 11, 0.72);
+  border-top: 1px solid var(--border-hairline);
+  border-bottom: 1px solid var(--border-hairline);
+  backdrop-filter: blur(8px);
+}
+
+.stationList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.2rem;
+}
+
+.stationItem {
+  display: inline-flex;
+}
+
+.stationBtn {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.4rem 0.85rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--ink-meta);
+  font-family: var(--font-tech);
+  font-size: 0.74rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    color 140ms ease,
+    border-color 140ms ease,
+    background-color 140ms ease;
+}
+
+.stationBtn:focus-visible {
+  outline: 2px solid var(--accent-silver);
+  outline-offset: 2px;
+}
+
+.stationDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--ink-muted);
+  opacity: 0.45;
+  transition:
+    transform 160ms ease,
+    opacity 160ms ease,
+    background-color 160ms ease;
+}
+
+.stationBtn[data-active='true'] {
+  color: var(--ink-primary);
+  border-color: var(--border-strong);
+  background-color: rgba(26, 28, 33, 0.72);
+}
+
+.stationBtn[data-active='true'] .stationDot {
+  background-color: var(--ink-primary);
+  opacity: 1;
+  transform: scale(1.35);
+}
+
+.stationBtn:hover:not([data-active='true']):not(:disabled) {
+  color: var(--ink-primary);
+}
+
+.scrollCue {
+  font-family: var(--font-tech);
+  font-size: 0.66rem;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(154, 159, 169, 0.76);
+}
+
+@media (max-width: 767px) {
+  .compassBar {
+    padding: 0.22rem 0.35rem;
+  }
+
+  .stationBtn {
+    padding: 0.35rem 0.55rem;
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+  }
+}

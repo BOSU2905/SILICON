@@ -14,239 +14,114 @@
   left: 0;
   right: 0;
   bottom: 0;
-  height: clamp(11.5rem, 26vh, 17rem);
-  background: linear-gradient(to top,
-      rgba(5, 5, 7, 0.94) 0%,
-      rgba(5, 5, 7, 0.72) 52%,
-      rgba(5, 5, 7, 0) 100%);
+  height: clamp(9.5rem, 22vh, 14rem);
+  background: linear-gradient(
+    to top,
+    rgba(5, 5, 7, 0.92) 0%,
+    rgba(5, 5, 7, 0.62) 55%,
+    rgba(5, 5, 7, 0) 100%
+  );
   pointer-events: none;
 }
 
-.bottomDock {
+.replaySlot {
+  position: absolute;
+  top: clamp(1.45rem, 3.1vw, 2.85rem);
+  right: clamp(1.6rem, 3.6vw, 3.4rem);
+  z-index: 14;
+  pointer-events: auto;
+}
+
+.bottomFooter {
   position: relative;
   z-index: 1;
   width: 100%;
-  padding: 0 clamp(1.35rem, 3.6vw, 3.4rem) clamp(1.15rem, 2.6vh, 2.1rem);
+  padding: 0 clamp(1.6rem, 3.6vw, 3.4rem) clamp(1.45rem, 3vh, 2.5rem);
   display: flex;
-  flex-direction: column;
-  gap: 0.78rem;
+  align-items: flex-end;
+  justify-content: flex-start;
   pointer-events: auto;
   box-sizing: border-box;
 }
 
-.storyBlock {
+.editorialBlock {
   display: flex;
   flex-direction: column;
-  gap: 0.3rem;
+  gap: 0.34rem;
+  min-width: 0;
+  max-width: min(38rem, 48vw);
 }
 
-.storyHeaderRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.45rem 1.4rem;
-}
-
-.storyEyebrow {
-  font-family: var(--font-tech);
-  font-size: 0.76rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: rgba(164, 214, 72, 0.96);
-}
-
-.logicalNote {
-  font-family: var(--font-tech);
-  font-size: 0.66rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-}
-
-.storyExplanation {
+.stageTitle {
   margin: 0;
-  max-width: min(48rem, 78vw);
+  font-family: var(--font-tech);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(164, 214, 72, 0.94);
+}
+
+.stageExplanation {
+  margin: 0;
   font-family: var(--font-body);
-  font-size: clamp(0.95rem, 1.15vw, 1.14rem);
+  font-size: clamp(0.95rem, 1.12vw, 1.12rem);
   line-height: 1.48;
   color: var(--ink-primary);
   text-shadow: 0 2px 14px rgba(5, 5, 7, 0.85);
 }
 
-.playbackRoot {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
-}
-
-.progressTrack {
-  position: relative;
-  width: 100%;
-  height: 2px;
-  background: rgba(229, 231, 235, 0.16);
-  overflow: hidden;
-}
-
-.progressFill {
-  position: absolute;
-  inset: 0;
-  transform-origin: left center;
-  transform: scaleX(0);
-  background: var(--accent-nvidia);
-  will-change: transform;
-}
-
-.segmentTick {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 1px;
-  background: rgba(5, 5, 7, 0.88);
-  pointer-events: none;
-}
-
-.controlsRow {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.65rem 1.4rem;
-}
-
-.stageList {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.45rem 0.72rem;
-  min-width: 0;
-}
-
-.divider {
-  font-family: var(--font-tech);
-  font-size: 0.66rem;
-  color: var(--border-strong);
-  user-select: none;
-}
-
-.stageBtn {
+.replayBtn {
   appearance: none;
+  min-height: 44px;
+  min-width: 44px;
   background: transparent;
   border: none;
-  border-bottom: 1px solid transparent;
-  padding: 0.22rem 0;
-  font-family: var(--font-tech);
-  font-size: 0.7rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-muted);
-  cursor: pointer;
-  transition: color 180ms ease, border-color 180ms ease;
-}
-
-.stageBtn:hover,
-.stageBtn:focus-visible {
-  color: var(--ink-primary);
-  border-color: var(--border-strong);
-  outline: none;
-}
-
-.stageBtnActive {
-  color: var(--ink-primary);
-  border-color: var(--accent-nvidia);
-}
-
-.compactStageLabel {
-  display: none;
-  font-family: var(--font-tech);
-  font-size: 0.72rem;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  color: var(--ink-secondary);
-}
-
-.transportGroup {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.65rem 1.15rem;
-}
-
-.timeReadout {
-  font-family: var(--font-tech);
-  font-size: 0.7rem;
+  border-bottom: 1px solid rgba(229, 231, 235, 0.3);
+  padding: 0.45rem 0;
+  font-family: var(--font-display);
+  font-size: 0.76rem;
+  font-weight: 500;
   letter-spacing: 0.14em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ink-muted);
-  margin-right: 0.2rem;
-}
-
-.transportBtn {
-  appearance: none;
-  background: transparent;
-  border: none;
-  border-bottom: 1px solid transparent;
-  padding: 0.24rem 0;
-  font-family: var(--font-tech);
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
   text-transform: uppercase;
   color: var(--ink-meta);
   cursor: pointer;
-  transition: color 180ms ease, border-color 180ms ease, opacity 180ms ease;
+  transition: color 200ms ease, border-color 200ms ease;
 }
 
-.transportBtn:hover:not(:disabled),
-.transportBtn:focus-visible:not(:disabled) {
+.replayBtnReady {
   color: var(--ink-primary);
-  border-color: var(--border-strong);
+  border-color: rgba(242, 242, 240, 0.65);
+}
+
+.replayBtn:hover,
+.replayBtn:focus-visible {
+  color: var(--ink-primary);
+  border-color: var(--ink-primary);
   outline: none;
 }
 
-.transportBtnPrimary {
-  color: var(--ink-primary);
-  border-color: rgba(242, 242, 240, 0.55);
-}
-
-.transportBtnPrimary:hover:not(:disabled),
-.transportBtnPrimary:focus-visible:not(:disabled) {
-  border-color: var(--accent-nvidia);
-}
-
-.transportBtn:disabled {
-  opacity: 0.28;
-  cursor: default;
-}
-
 @media (max-width: 1023px) {
-
-  .stageBtn,
-  .divider {
-    display: none;
-  }
-
-  .compactStageLabel {
-    display: inline-block;
-  }
-
-  .storyExplanation {
-    max-width: 100%;
+  .editorialBlock {
+    max-width: min(32rem, 48vw);
   }
 }
 
-
-@media (max-width: 640px) {
+@media (max-width: 767px) {
   .bottomScrim {
-    height: clamp(13rem, 34vh, 19rem);
+    height: clamp(16.5rem, 44vh, 21.5rem);
   }
 
-  .logicalNote {
-    display: none;
+  .replaySlot {
+    top: 1rem;
+    right: 1.25rem;
   }
 
-  .transportGroup {
-    width: 100%;
-    justify-content: space-between;
+  .bottomFooter {
+    padding: 0 1.25rem 8.5rem;
+  }
+
+  .editorialBlock {
+    max-width: 100%;
   }
 }

@@ -124,5 +124,17 @@ export const GPU_PCB_SPECIMEN_CONFIG: HardwareSpecimenConfig = {
       calloutOffset: [-155, 145],
       align: 'left',
     },
+    {
+      id: 'display-outputs',
+      indexLabel: '',
+      shortLabel: 'DISPLAY OUTPUTS',
+      title: 'DISPLAY OUTPUTS',
+      description:
+        'Board edge video output connectors, including DisplayPort and HDMI receptacles mounted along the rear I/O bracket to carry finished display signals to external monitors.',
+      componentNodeName: 'Cube_27_OctUniversal3_0',
+      anchor: [-0.955, 0.042, 0.01],
+      calloutOffset: [-185, -140],
+      align: 'left',
+    },
   ],
 };

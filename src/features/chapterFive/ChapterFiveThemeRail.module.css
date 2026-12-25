@@ -1,0 +1,154 @@
+.railWrap {
+  position: fixed;
+  left: 50%;
+  bottom: clamp(1rem, 2.2vh, 1.5rem);
+  transform: translate3d(-50%, 16px, 0);
+  z-index: 35;
+  width: min(92vw, 56rem);
+  background-color: rgba(9, 9, 11, 0.88);
+  backdrop-filter: blur(10px);
+  border: 1px solid var(--border-hairline);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 220ms ease,
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.railWrap[data-visible='true'] {
+  opacity: 1;
+  transform: translate3d(-50%, 0, 0);
+  pointer-events: auto;
+}
+
+.progressTrack {
+  width: 100%;
+  height: 2px;
+  background-color: rgba(229, 231, 235, 0.14);
+  overflow: hidden;
+}
+
+.progressFill {
+  width: 100%;
+  height: 100%;
+  background-color: var(--accent-silver);
+  transform-origin: left center;
+  transform: scaleX(0);
+  will-change: transform;
+}
+
+.stationRow {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  gap: 0.25rem;
+  padding: 0.25rem 0.65rem;
+}
+
+.stationBtn {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0.4rem 0.5rem;
+  background: transparent;
+  border: 0;
+  color: var(--ink-secondary);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  font-family: var(--font-tech);
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  transition: color 150ms ease;
+}
+
+.stationBtn:hover {
+  color: var(--ink-primary);
+}
+
+.stationBtn:focus-visible {
+  outline: 2px solid var(--accent-silver);
+  outline-offset: -3px;
+}
+
+.stationBtn[aria-current='step'] {
+  color: var(--ink-primary);
+}
+
+.stationBtn[aria-current='step']::after {
+  content: '';
+  position: absolute;
+  left: 16%;
+  right: 16%;
+  bottom: 0;
+  height: 2px;
+  background-color: var(--accent-silver);
+}
+
+.stationIndex {
+  color: var(--ink-muted);
+}
+
+.stationBtn[aria-current='step'] .stationIndex {
+  color: var(--accent-silver);
+}
+
+.compactLabel {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .railWrap {
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    transform: translate3d(0, 16px, 0);
+    border-left: 0;
+    border-right: 0;
+    border-bottom: 0;
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .railWrap[data-visible='true'] {
+    transform: translate3d(0, 0, 0);
+  }
+
+  .stationRow {
+    gap: 0.125rem;
+    padding: 0.2rem 0.35rem;
+  }
+
+  .stationBtn {
+    padding: 0.35rem 0.2rem;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    gap: 0.25rem;
+  }
+
+  .stationIndex,
+  .desktopLabel {
+    display: none;
+  }
+
+  .compactLabel {
+    display: inline;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .railWrap {
+    transition: opacity 100ms ease;
+    transform: translate3d(-50%, 0, 0);
+  }
+
+  @media (max-width: 767px) {
+    .railWrap {
+      transform: none;
+    }
+  }
+}

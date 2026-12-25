@@ -1,0 +1,72 @@
+.stageRoot {
+  position: relative;
+  width: 100%;
+  min-height: 100dvh;
+  background-color: #050507;
+  background-image:
+    radial-gradient(
+      ellipse 72% 58% at 52% 44%,
+      rgba(36, 41, 52, 0.32) 0%,
+      rgba(12, 14, 18, 0.16) 48%,
+      rgba(5, 5, 7, 0) 100%
+    ),
+    radial-gradient(
+      circle at 22% 18%,
+      rgba(28, 32, 40, 0.24) 0%,
+      transparent 45%
+    );
+  color: var(--ink-primary);
+  overflow-x: clip;
+  isolation: isolate;
+}
+
+.canvasLayer {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.stageRoot[data-render-mode='webgl'] .canvasLayer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.svgVisual {
+  width: 100%;
+  max-width: min(600px, 56vw);
+  height: auto;
+  display: block;
+}
+
+.spatialScrim {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      circle at 52% 46%,
+      transparent 32%,
+      rgba(5, 5, 7, 0.28) 78%,
+      rgba(5, 5, 7, 0.54) 100%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(5, 5, 7, 0.48) 0%,
+      rgba(5, 5, 7, 0.12) 26%,
+      transparent 48%
+    );
+}
+
+@media (max-width: 767px) {
+  .svgVisual {
+    max-width: 100%;
+  }
+
+  .spatialScrim {
+    display: none;
+  }
+}
